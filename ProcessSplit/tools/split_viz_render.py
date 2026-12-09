@@ -25,6 +25,11 @@ GPU_STEPS = [
     ("All GPU process code", "adds libwebrtc.dylib",
      lambda gpu, only: set(gpu)),
 ]
+# Other subsets of the GPU process, shown separately (they don't extend the cumulative steps).
+GPU_SUBSETS = [
+    ("All GPU process code except ANGLE and libwebrtc", "everything the GPU process loads except libANGLE-shared.dylib and libwebrtc.dylib",
+     lambda gpu, only: set(gpu) - {"libANGLE-shared.dylib", "libwebrtc.dylib"}),
+]
 
 
 def main():
@@ -47,11 +52,11 @@ def main():
     # (The UI process also loads WebCore_GPU, but only through the WebKitLegacy re-export, the accepted hole.)
     only = {b for b in gpu if b == procs["GPU"]["stub"] or (binaries[b]["split"] and b.endswith("_GPU"))}
     steps = []
-    for label, desc, pick in GPU_STEPS:
+    for cumulative, (label, desc, pick) in [(True, x) for x in GPU_STEPS] + [(False, x) for x in GPU_SUBSETS]:
         bins = [b for b in gpu if b in pick(gpu, only)]
         ids = {i for b in bins for i in binaries[b]["files"]}
         lines = sum(files[i]["lines"] for i in ids)
-        steps.append({"label": label, "description": desc.format(only=", ".join(sorted(only))), "binaries": bins,
+        steps.append({"label": label, "cumulative": cumulative, "description": desc.format(only=", ".join(sorted(only))), "binaries": bins,
                       "files": len(ids), "lines": lines, "pctLines": 100 * lines / total_lines})
         print(f"{label}: {lines} lines, {steps[-1]['pctLines']:.1f}% ({', '.join(bins)})", file=sys.stderr)
 

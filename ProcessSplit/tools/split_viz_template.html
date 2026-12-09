@@ -136,6 +136,7 @@ section.part > header .figures { margin-left: auto; color: var(--text-secondary)
 .step .lines { text-align: right; color: var(--text-secondary); font-size: 13px; }
 .step .meter { height: 8px; border-radius: 4px; }
 .step .delta { text-align: right; color: var(--text-secondary); font-size: 13px; }
+.steps .note.subsets { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--gridline); }
 .meter.stacked { display: flex; }
 .meter.stacked > span { border-radius: 0; min-width: 0; }
 .meter.stacked > span.before { background: var(--meter-before); }
@@ -507,7 +508,17 @@ function render() {
   const box = document.getElementById("gpu-steps");
   box.innerHTML = `<h2>GPU process: what makes up its share of the build</h2><p class="note">Each row includes everything above it (cumulative % of the lines the Mac build compiles into WebKit's products); the darker part of the bar and the “+” figure are what the row adds.</p>`;
   let prev = 0;
+  let subsetsHeading = false;
   for (const st of DATA.gpuSteps) {
+    if (!st.cumulative) {
+      if (!subsetsHeading) {
+        const h = document.createElement("p"); h.className = "note subsets";
+        h.textContent = "Other subsets (not cumulative):";
+        box.appendChild(h);
+        subsetsHeading = true;
+      }
+      prev = 0;
+    }
     const row = document.createElement("div"); row.className = "step";
     row.title = `${st.label}\n${st.binaries.join(", ")}\n${fmt(st.files)} files, ${fmt(st.lines)} lines`;
     const label = document.createElement("div"); label.className = "label"; label.textContent = st.label;
@@ -520,7 +531,7 @@ function render() {
     const d = document.createElement("div"); d.className = "delta"; d.textContent = prev ? "+" + pctText(st.pctLines - prev) : "";
     const l = document.createElement("div"); l.className = "lines"; l.textContent = fmt(st.lines) + " lines";
     row.append(label, m, v, d, l);
-    prev = st.pctLines;
+    prev = st.cumulative ? st.pctLines : 0;
     box.appendChild(row);
   }
 
