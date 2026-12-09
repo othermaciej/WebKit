@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebKit process split: code breakdown</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface-1: #fcfcfb;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #898781;
+  --gridline: #e1e0d9;
+  --border: rgba(11,11,11,0.10);
+  --meter-track: #e1e0d9;
+  --meter: #2a78d6;
+  --meter-before: #86b6ef;
+  --hover: rgba(42,120,214,0.07);
+  --tag-bg: #f0efec;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface-1: #1a1a19;
+    --text-primary: #f0efec;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --gridline: #2c2c2a;
+    --border: rgba(255,255,255,0.10);
+    --meter-track: #2c2c2a;
+    --meter: #3987e5;
+    --meter-before: #184f95;
+    --hover: rgba(57,135,229,0.10);
+    --tag-bg: #2c2c2a;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+  --gridline: #2c2c2a; --border: rgba(255,255,255,0.10); --meter-track: #2c2c2a; --meter: #3987e5; --meter-before: #184f95;
+  --hover: rgba(57,135,229,0.10); --tag-bg: #2c2c2a;
+}
+html, body { margin: 0; }
+.viz-root {
+  background: var(--page); color: var(--text-primary); min-height: 100vh;
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 1240px; margin: 0 auto; padding: 24px 24px 64px; }
+h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 20px; }
+.tiles { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; min-width: 150px; }
+.tile .label { color: var(--text-secondary); font-size: 12px; }
+.tile .value { font-size: 22px; font-weight: 600; }
+.tile .note { color: var(--text-muted); font-size: 12px; }
+
+.toolbar input[type=search] {
+  font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-1);
+  color: var(--text-primary); width: 320px;
+}
+.toolbar .hint { color: var(--text-muted); font-size: 12px; }
+.explain { color: var(--text-secondary); font-size: 13px; margin: 4px 0 12px; max-width: 980px; }
+.tree { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.row {
+  display: grid; grid-template-columns: minmax(280px, 1fr) 80px 96px 70px 70px 140px; align-items: center;
+  gap: 8px; padding: 3px 12px 3px 0; border-bottom: 1px solid var(--gridline); font-variant-numeric: tabular-nums;
+}
+.row.head { color: var(--text-muted); font-size: 12px; font-weight: 600; background: var(--surface-1); position: sticky; top: 0; z-index: 1; }
+.row:not(.head):hover { background: var(--hover); }
+.row .num { text-align: right; color: var(--text-secondary); }
+.row .name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.row .name .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; min-width: 4em; }
+.row.bin .name .txt { flex: none; }
+.row .name .tag { overflow: hidden; text-overflow: ellipsis; min-width: 2em; flex: 0 1 auto; }
+.caret {
+  width: 18px; height: 18px; flex: none; border: none; background: none; color: var(--text-muted); cursor: pointer;
+  padding: 0; font-size: 11px; line-height: 18px; text-align: center;
+}
+.caret:focus-visible { outline: 2px solid var(--meter); border-radius: 4px; }
+.caret.leaf { visibility: hidden; }
+.lvl0 { font-weight: 600; font-size: 15px; }
+.lvl1 { font-weight: 600; }
+.dir .txt { color: var(--text-primary); }
+.file .txt { color: var(--text-secondary); }
+.tag {
+  font-size: 11px; color: var(--text-secondary); background: var(--tag-bg); border-radius: 4px; padding: 0 6px;
+  white-space: nowrap; font-weight: 400;
+}
+.meter { height: 6px; background: var(--meter-track); border-radius: 3px; overflow: hidden; }
+.meter > span { display: block; height: 100%; background: var(--meter); border-radius: 0 3px 3px 0; min-width: 1px; }
+.desc { color: var(--text-muted); font-size: 12px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.more { color: var(--text-muted); font-size: 12px; padding: 4px 12px; border-bottom: 1px solid var(--gridline); }
+.more button { font: inherit; color: var(--meter); background: none; border: none; cursor: pointer; padding: 0; }
+footer { color: var(--text-muted); font-size: 12px; margin-top: 16px; max-width: 980px; }
+@media (max-width: 760px) {
+  .row { grid-template-columns: minmax(160px, 1fr) 56px 72px 0 0 60px; }
+  .row > :nth-child(4), .row > :nth-child(5) { display: none; }
+}
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+nav.jump {
+  position: sticky; top: 0; z-index: 5; background: var(--page); border-bottom: 1px solid var(--gridline);
+  display: flex; gap: 6px 16px; align-items: center; flex-wrap: wrap; padding: 10px 0; margin-bottom: 8px;
+}
+nav.jump .group { display: flex; gap: 4px 10px; align-items: baseline; flex-wrap: wrap; }
+nav.jump .group-label { color: var(--text-muted); font-size: 12px; font-weight: 600; }
+nav.jump a { color: var(--text-primary); text-decoration: none; font-size: 13px; padding: 2px 0; border-bottom: 1px solid transparent; }
+nav.jump a:hover, nav.jump a:focus-visible { border-bottom-color: var(--meter); outline: none; }
+nav.sublinks { display: flex; margin: 2px 0 6px; }
+nav.sublinks .group { display: flex; gap: 4px 12px; align-items: baseline; flex-wrap: wrap; }
+nav.sublinks .group-label { color: var(--text-muted); font-size: 12px; font-weight: 600; }
+nav.sublinks a { color: var(--meter); text-decoration: none; font-size: 13px; }
+nav.sublinks a:hover, nav.sublinks a:focus-visible { text-decoration: underline; outline: none; }
+nav.jump input[type=search] {
+  font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface-1); color: var(--text-primary); width: 280px; margin-left: auto;
+}
+.hint { color: var(--text-muted); font-size: 12px; min-height: 1em; }
+h2 { font-size: 18px; font-weight: 600; margin: 28px 0 4px; }
+section.part { margin: 18px 0 8px; }
+section.part > header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+section.part > header h3 { font-size: 16px; font-weight: 600; margin: 0; }
+section.part > header .section-caret { font-size: 12px; }
+section.part.collapsed > .tree { display: none; }
+section.part > header .desc { white-space: normal; }
+section.part > header .figures { margin-left: auto; color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+.steps { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; }
+.steps h2 { margin: 0 0 2px; font-size: 15px; }
+.steps .note { color: var(--text-muted); font-size: 12px; margin: 0 0 10px; }
+.step { display: grid; grid-template-columns: minmax(220px, 320px) 1fr 56px 56px 110px; gap: 4px 12px; align-items: center; padding: 5px 0; font-variant-numeric: tabular-nums; }
+.step .label { font-weight: 600; }
+.step .label small { display: block; font-weight: 400; color: var(--text-muted); font-size: 12px; }
+.step .value { text-align: right; font-weight: 600; }
+.step .lines { text-align: right; color: var(--text-secondary); font-size: 13px; }
+.step .meter { height: 8px; border-radius: 4px; }
+.step .delta { text-align: right; color: var(--text-secondary); font-size: 13px; }
+.meter.stacked { display: flex; }
+.meter.stacked > span { border-radius: 0; min-width: 0; }
+.meter.stacked > span.before { background: var(--meter-before); }
+.meter.stacked > span.added { background: var(--meter); border-radius: 0 4px 4px 0; }
+@media (max-width: 760px) { .step { grid-template-columns: 1fr 56px 56px; } .step .meter, .step .lines { display: none; } }
+
+</style>
+</head>
+<body class="viz-root">
+<main>
+  <h1>WebKit process split: where the code goes</h1>
+  <p class="sub" id="sub"></p>
+  <div class="tiles" id="tiles"></div>
+  <div class="steps" id="gpu-steps"></div>
+  <nav class="jump" aria-label="Jump to a section" id="jump"></nav>
+  <p class="hint" id="filter-hint"></p>
+
+  <h2 id="processes">Processes → the code they load</h2>
+  <nav class="sublinks" aria-label="Jump to a process" id="process-links"></nav>
+  <p class="explain">The code each process loads: its stub executable and every binary from the build in its load
+    closure (regular, weak and re-exported dylibs, plus dylibs WebKit dlopens), split and unsplit alike. % columns are
+    shares of all files and lines the regular Mac build compiles into WebKit's products. The UI process includes
+    WebKitLegacy and everything it links, because WebKit.framework re-exports it.</p>
+  <div id="process-sections"></div>
+
+  <h2 id="frameworks">Frameworks → the binaries they were split into</h2>
+  <nav class="sublinks" aria-label="Jump to a framework" id="framework-links"></nav>
+  <p class="explain">Each framework the split divides, the binaries its files were assigned to, and the files in each.
+    % columns are shares of that framework's files and lines, including the files the split leaves out of the build
+    because no process reaches them. JavaScriptCore_Shared also holds WTF and bmalloc, which are not split (see the
+    processes above).</p>
+  <div id="framework-sections"></div>
+  <footer id="footer"></footer>
+</main>
+<script>
+const DATA = /*__DATA__*/null;
+const FILES = DATA.files; // [display path, family, lines, generated]
+const fmt = n => n.toLocaleString("en-US");
+const pct = (a, b) => b ? (100 * a / b) : 0;
+const pctText = x => x >= 10 ? x.toFixed(0) + "%" : x >= 0.1 ? x.toFixed(1) + "%" : x > 0 ? "<0.1%" : "0%";
+const TOTAL = DATA.total; // {files, lines, notBuiltFiles}
+const SPLIT_FAMILIES = new Set(DATA.frameworks.map(f => f.name));
+const SPLIT_OF = {}; // binary made by the split -> framework it is a part of
+for (const fw of DATA.frameworks) for (const p of fw.parts)
+  if (p.kind !== "dead" && DATA.binaries[p.binary] && DATA.binaries[p.binary].split) (SPLIT_OF[p.binary] ||= new Set()).add(fw.name);
+
+let filterText = "";
+function fileMatches(id) { return !filterText || FILES[id][0].toLowerCase().includes(filterText); }
+function sumFiles(ids) {
+  let files = 0, lines = 0;
+  for (const id of ids) if (fileMatches(id)) { files++; lines += FILES[id][2]; }
+  return { files, lines };
+}
+
+// Directory tree over file ids: nodes {name, children: Map, files: [ids], lines, count}; single-child chains collapse.
+function buildDirTree(ids) {
+  const root = { name: "", children: new Map(), files: [] };
+  for (const id of ids) {
+    if (!fileMatches(id)) continue;
+    const parts = FILES[id][0].split("/");
+    let node = root;
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (!node.children.has(parts[i])) node.children.set(parts[i], { name: parts[i], children: new Map(), files: [] });
+      node = node.children.get(parts[i]);
+    }
+    node.files.push(id);
+  }
+  (function total(n) {
+    n.count = n.files.length; n.lines = n.files.reduce((s, id) => s + FILES[id][2], 0);
+    for (const c of n.children.values()) { total(c); n.count += c.count; n.lines += c.lines; }
+  })(root);
+  (function collapse(n) {
+    for (const [k, c] of [...n.children]) {
+      let cur = c;
+      while (cur.files.length === 0 && cur.children.size === 1) {
+        const only = [...cur.children.values()][0];
+        cur = { ...only, name: cur.name + "/" + only.name };
+      }
+      n.children.set(k, cur);
+      collapse(cur);
+    }
+  })(root);
+  return root;
+}
+
+// Generic lazily expanded tree rows. A node: {label, tags[], desc, files, lines, pctFiles, pctLines, share, children()}.
+const PAGE = 300;
+function renderRows(container, nodes, depth) {
+  let shown = 0;
+  function more() {
+    const end = Math.min(nodes.length, shown + PAGE);
+    for (; shown < end; shown++) container.appendChild(renderNode(nodes[shown], depth));
+    const old = container.querySelector(":scope > .more");
+    if (old) old.remove();
+    if (shown < nodes.length) {
+      const div = document.createElement("div");
+      div.className = "more";
+      div.style.paddingLeft = (12 + depth * 18 + 24) + "px";
+      const b = document.createElement("button");
+      b.textContent = `Show ${Math.min(PAGE, nodes.length - shown)} more of ${fmt(nodes.length - shown)}`;
+      b.onclick = more;
+      div.appendChild(b);
+      container.appendChild(div);
+    }
+  }
+  more();
+}
+function renderNode(node, depth) {
+  const wrap = document.createElement("div");
+  wrap.setAttribute("role", "treeitem");
+  const row = document.createElement("div");
+  row.className = "row " + (node.kind || "") + (depth <= 1 ? " lvl" + depth : "");
+  const name = document.createElement("div");
+  name.className = "name";
+  name.style.paddingLeft = (12 + depth * 18) + "px";
+  const caret = document.createElement("button");
+  caret.className = "caret" + (node.children ? "" : " leaf");
+  caret.textContent = "▶";
+  caret.setAttribute("aria-label", "Expand " + node.label);
+  name.appendChild(caret);
+  const txt = document.createElement("span");
+  txt.className = "txt";
+  txt.textContent = node.label;
+  name.appendChild(txt);
+  for (const t of node.tags || []) {
+    const s = document.createElement("span");
+    s.className = "tag";
+    s.textContent = t;
+    s.title = t;
+    name.appendChild(s);
+  }
+  if (node.desc) {
+    const d = document.createElement("span");
+    d.className = "desc";
+    d.textContent = node.desc;
+    name.appendChild(d);
+  }
+  row.appendChild(name);
+  for (const v of [fmt(node.files), fmt(node.lines), pctText(node.pctFiles), pctText(node.pctLines)]) {
+    const c = document.createElement("div");
+    c.className = "num";
+    c.textContent = v;
+    row.appendChild(c);
+  }
+  const m = document.createElement("div");
+  m.className = "meter";
+  const bar = document.createElement("span");
+  bar.style.width = Math.max(0, Math.min(100, node.pctLines)).toFixed(2) + "%";
+  m.appendChild(bar);
+  row.appendChild(m);
+  row.title = `${node.label}\n${fmt(node.files)} files, ${fmt(node.lines)} lines\n` +
+    `${pctText(node.pctFiles)} of the files and ${pctText(node.pctLines)} of the lines of ${node.refName}\n` +
+    `${pctText(node.share)} of the lines of ${node.parentName}`;
+  m.title = `${pctText(node.pctLines)} of the lines of ${node.refName}`;
+  wrap.appendChild(row);
+  if (node.children) {
+    const kids = document.createElement("div");
+    kids.setAttribute("role", "group");
+    kids.hidden = true;
+    let rendered = false;
+    const toggle = () => {
+      const open = kids.hidden;
+      if (open && !rendered) { renderRows(kids, node.children(), depth + 1); rendered = true; }
+      kids.hidden = !open;
+      caret.textContent = open ? "▼" : "▶";
+      wrap.setAttribute("aria-expanded", String(open));
+      caret.setAttribute("aria-label", (open ? "Collapse " : "Expand ") + node.label);
+    };
+    caret.onclick = toggle;
+    row.ondblclick = toggle;
+    wrap.setAttribute("aria-expanded", "false");
+    wrap.appendChild(kids);
+    if (node.open) toggle();
+  }
+  return wrap;
+}
+
+// Children of a set of files, as a directory tree: ref = {files, lines, name} for the % columns.
+function dirChildren(ids, ref, parentName) {
+  const tree = buildDirTree(ids);
+  const make = (n, parentLines, pname) => {
+    const nodes = [];
+    const dirs = [...n.children.values()].sort((a, b) => b.lines - a.lines || a.name.localeCompare(b.name));
+    for (const d of dirs) {
+      nodes.push({
+        label: d.name + "/", kind: "dir", files: d.count, lines: d.lines,
+        pctFiles: pct(d.count, ref.files), pctLines: pct(d.lines, ref.lines), share: pct(d.lines, parentLines),
+        refName: ref.name, parentName: pname, children: () => make(d, d.lines, d.name + "/"),
+      });
+    }
+    const files = n.files.slice().sort((a, b) => FILES[b][2] - FILES[a][2]);
+    for (const id of files) {
+      const f = FILES[id];
+      nodes.push({
+        label: f[0].split("/").pop(), kind: "file", files: 1, lines: f[2], tags: f[3] ? ["generated"] : [],
+        pctFiles: pct(1, ref.files), pctLines: pct(f[2], ref.lines), share: pct(f[2], parentLines),
+        refName: ref.name, parentName: pname,
+      });
+    }
+    return nodes;
+  };
+  return make(tree, tree.lines, parentName);
+}
+
+const KIND_LABEL = { framework: "framework", dylib: "dylib", xpc: "XPC service", daemon: "daemon executable", dead: "" };
+function binaryTags(name, kind, extra = []) {
+  const tags = [];
+  if (kind === "xpc" || kind === "daemon") tags.push("process stub");
+  else if (KIND_LABEL[kind]) tags.push(KIND_LABEL[kind]);
+  if (SPLIT_OF[name]) tags.push("part of " + [...SPLIT_OF[name]].join(", "));
+  else if (kind === "framework" || kind === "dylib") tags.push("not split");
+  return tags.concat(extra);
+}
+
+// A section: heading with figures, then a tree whose top-level rows are binaries.
+function sectionTree(container, head, nodes) {
+  const tree = document.createElement("div");
+  tree.className = "tree";
+  tree.setAttribute("role", "tree");
+  const h = document.createElement("div");
+  h.className = "row head";
+  h.setAttribute("role", "presentation");
+  head.forEach((t, i) => { const d = document.createElement("div"); d.textContent = t; if (i && i < 5) d.className = "num"; if (!i) d.style.paddingLeft = "36px"; h.appendChild(d); });
+  tree.appendChild(h);
+  renderRows(tree, nodes, 0);
+  container.appendChild(tree);
+}
+const COLLAPSED = new Set(); // ids of collapsed sections (kept across re-renders)
+function sectionHeader(section, id, title, desc, figures) {
+  section.id = id;
+  const header = document.createElement("header");
+  const caret = document.createElement("button");
+  caret.className = "caret section-caret";
+  const sync = () => {
+    const collapsed = COLLAPSED.has(id);
+    section.classList.toggle("collapsed", collapsed);
+    caret.textContent = collapsed ? "▶" : "▼";
+    caret.setAttribute("aria-expanded", String(!collapsed));
+    caret.setAttribute("aria-label", (collapsed ? "Show " : "Hide ") + title);
+  };
+  caret.onclick = () => { COLLAPSED.has(id) ? COLLAPSED.delete(id) : COLLAPSED.add(id); sync(); };
+  header.appendChild(caret);
+  const h = document.createElement("h3"); h.textContent = title; header.appendChild(h);
+  h.style.cursor = "pointer";
+  h.onclick = caret.onclick;
+  if (desc) { const d = document.createElement("span"); d.className = "desc"; d.textContent = desc; header.appendChild(d); }
+  const f = document.createElement("span"); f.className = "figures"; f.textContent = figures; header.appendChild(f);
+  section.appendChild(header);
+  sync();
+}
+const slug = s => s.replace(/[^A-Za-z0-9]+/g, "-");
+const BUILD_REF = { files: TOTAL.files, lines: TOTAL.lines, name: "the Mac build" };
+
+function processIds(pr) {
+  const ids = new Set();
+  for (const b of pr.binaries) for (const id of DATA.binaries[b].files) ids.add(id);
+  return ids;
+}
+function renderProcesses() {
+  const root = document.getElementById("process-sections");
+  root.textContent = "";
+  for (const pr of DATA.processes) {
+    const s = sumFiles(processIds(pr));
+    if (filterText && !s.files) continue;
+    const section = document.createElement("section");
+    section.className = "part";
+    sectionHeader(section, "process-" + slug(pr.name), pr.name + " process", pr.description,
+      `${fmt(s.files)} files (${pctText(pct(s.files, BUILD_REF.files))}) · ${fmt(s.lines)} lines (${pctText(pct(s.lines, BUILD_REF.lines))} of the build) · ${pr.binaries.length} binaries`);
+    const nodes = pr.binaries.map(b => ({ b, s: sumFiles(DATA.binaries[b].files) }))
+      .filter(x => x.s.files || !filterText)
+      .sort((x, y) => (y.b === pr.stub) - (x.b === pr.stub) || y.s.lines - x.s.lines)
+      .map(({ b, s: bs }) => ({
+        label: b, kind: "bin", files: bs.files, lines: bs.lines,
+        tags: binaryTags(b, DATA.binaries[b].kind, pr.dlopened.includes(b) ? ["dlopened"] : []),
+        pctFiles: pct(bs.files, BUILD_REF.files), pctLines: pct(bs.lines, BUILD_REF.lines), share: pct(bs.lines, s.lines),
+        refName: BUILD_REF.name, parentName: pr.name,
+        children: bs.files ? () => dirChildren(DATA.binaries[b].files, BUILD_REF, b) : null,
+      }));
+    sectionTree(section, ["Binary / directory / file", "Files", "Lines", "% of build files", "% of build lines", "% of build lines (bar)"], nodes);
+    root.appendChild(section);
+  }
+}
+
+function renderFrameworks() {
+  const root = document.getElementById("framework-sections");
+  root.textContent = "";
+  for (const fw of DATA.frameworks) {
+    const s = sumFiles(fw.parts.flatMap(p => p.files));
+    if (filterText && !s.files) continue;
+    const ref = { files: s.files, lines: s.lines, name: fw.name };
+    const section = document.createElement("section");
+    section.className = "part";
+    sectionHeader(section, "framework-" + slug(fw.name), fw.name,
+      fw.families.length > 1 ? "includes " + fw.families.filter(f => f !== fw.name).join(", ") : "",
+      `${fmt(s.files)} files · ${fmt(s.lines)} lines (${pctText(pct(s.lines, BUILD_REF.lines))} of the build)`);
+    const nodes = fw.parts.map(p => ({ p, s: sumFiles(p.files) })).filter(x => x.s.files || !filterText)
+      .sort((a, b) => (a.p.kind === "dead") - (b.p.kind === "dead") || b.s.lines - a.s.lines)
+      .map(({ p, s: ps }) => {
+        const loadedBy = DATA.binaries[p.binary] ? DATA.binaries[p.binary].loadedBy : [];
+        const extra = p.kind === "dead" ? [] : loadedBy.length ? ["loaded by " + loadedBy.join(", ")] : ["loaded by no process listed"];
+        return {
+          label: p.binary, kind: "bin", files: ps.files, lines: ps.lines,
+          tags: p.kind === "dead" ? ["left out: no process reaches these files"] : binaryTags(p.binary, p.kind, extra),
+          pctFiles: pct(ps.files, s.files), pctLines: pct(ps.lines, s.lines), share: pct(ps.lines, s.lines),
+          refName: fw.name, parentName: fw.name,
+          children: () => dirChildren(p.files, ref, p.binary),
+        };
+      });
+    sectionTree(section, ["Binary / directory / file", "Files", "Lines", "% files", "% lines", "% of framework lines (bar)"], nodes);
+    root.appendChild(section);
+  }
+}
+
+function render() {
+  renderProcesses();
+  renderFrameworks();
+  document.getElementById("filter-hint").textContent = filterText
+    ? `Counting only files whose path contains “${filterText}”.` : "";
+}
+
+// Jump links and the filter.
+(function () {
+  const nav = document.getElementById("jump");
+  const links = (container, label, items) => {
+    const g = document.createElement("div"); g.className = "group";
+    if (label) { const l = document.createElement("span"); l.className = "group-label"; l.textContent = label; g.appendChild(l); }
+    for (const [text, href] of items) { const a = document.createElement("a"); a.href = href; a.textContent = text; g.appendChild(a); }
+    container.appendChild(g);
+  };
+  links(nav, "Jump to", [["Processes → the code they load", "#processes"],
+                         ["Frameworks → the binaries they were split into", "#frameworks"]]);
+  links(document.getElementById("process-links"), "Processes",
+        DATA.processes.map(p => [p.name, "#process-" + slug(p.name)]));
+  links(document.getElementById("framework-links"), "Frameworks",
+        DATA.frameworks.map(f => [f.name, "#framework-" + slug(f.name)]));
+  const input = document.createElement("input");
+  input.type = "search"; input.id = "filter";
+  input.placeholder = "Filter files by path (e.g. platform/graphics)";
+  input.setAttribute("aria-label", "Filter files by path");
+  let timer = null;
+  input.oninput = e => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { filterText = e.target.value.trim().toLowerCase(); render(); }, 200);
+  };
+  nav.appendChild(input);
+})();
+
+// Summary tiles and the GPU process breakdown.
+(function () {
+  document.getElementById("sub").textContent =
+    `Generated ${DATA.generated} from ${DATA.build} (Mac CMake Debug, ENABLE_PROCESS_SPLIT). Data file: ${DATA.dataFile} (next to this page).`;
+  const tiles = document.getElementById("tiles");
+  const tile = (label, value, note, href) => {
+    const t = document.createElement(href ? "a" : "div"); t.className = "tile";
+    if (href) { t.href = href; t.style.color = "inherit"; t.style.textDecoration = "none"; }
+    t.innerHTML = `<div class="label"></div><div class="value"></div><div class="note"></div>`;
+    t.children[0].textContent = label; t.children[1].textContent = value; t.children[2].textContent = note || "";
+    tiles.appendChild(t);
+  };
+  tile("Mac build", fmt(TOTAL.lines) + " lines", fmt(TOTAL.files) + " source files in WebKit's products");
+  tile("Left out by the split", fmt(TOTAL.notBuiltFiles) + " files", "no process reaches them");
+  for (const pr of DATA.processes) {
+    if (!["UI", "WebContent", "Network", "GPU"].includes(pr.name)) continue;
+    let lines = 0; for (const id of processIds(pr)) lines += FILES[id][2];
+    tile(pr.name + " process", pctText(pct(lines, TOTAL.lines)) + " of lines",
+      `${fmt(lines)} lines in ${pr.binaries.length} binaries`, "#process-" + slug(pr.name));
+  }
+
+  const box = document.getElementById("gpu-steps");
+  box.innerHTML = `<h2>GPU process: what makes up its share of the build</h2><p class="note">Each row includes everything above it (cumulative % of the lines the Mac build compiles into WebKit's products); the darker part of the bar and the “+” figure are what the row adds.</p>`;
+  let prev = 0;
+  for (const st of DATA.gpuSteps) {
+    const row = document.createElement("div"); row.className = "step";
+    row.title = `${st.label}\n${st.binaries.join(", ")}\n${fmt(st.files)} files, ${fmt(st.lines)} lines`;
+    const label = document.createElement("div"); label.className = "label"; label.textContent = st.label;
+    const small = document.createElement("small"); small.textContent = st.description; label.appendChild(small);
+    const m = document.createElement("div"); m.className = "meter stacked";
+    const before = document.createElement("span"); before.className = "before"; before.style.width = prev.toFixed(2) + "%";
+    const added = document.createElement("span"); added.className = "added"; added.style.width = (st.pctLines - prev).toFixed(2) + "%";
+    m.append(before, added);
+    const v = document.createElement("div"); v.className = "value"; v.textContent = pctText(st.pctLines);
+    const d = document.createElement("div"); d.className = "delta"; d.textContent = prev ? "+" + pctText(st.pctLines - prev) : "";
+    const l = document.createElement("div"); l.className = "lines"; l.textContent = fmt(st.lines) + " lines";
+    row.append(label, m, v, d, l);
+    prev = st.pctLines;
+    box.appendChild(row);
+  }
+
+  document.getElementById("footer").textContent =
+    "Files per binary come from each Debug binary's debug map (the object files the linker used). Lines of code " +
+    "count non-blank lines that aren't only comments. Generated sources (DerivedSources) are compiled files like any " +
+    "other and are counted; headers (hand-written or generated) are not. Regenerate the data with " +
+    "ProcessSplit/tools/split_viz_data.py after rebuilding, then the page with split_viz_render.py.";
+})();
+render();
+</script>
+</body>
+</html>

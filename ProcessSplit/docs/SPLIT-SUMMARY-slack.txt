@@ -1,0 +1,61 @@
+*Process split prototype: where the code goes* (Mac CMake Debug, updated 2026-12-09 after splitting JavaScriptCore)
+Counts are compiled files (.cpp/.mm/.c/.swift) per binary, from each binary's debug map. Lines = non-blank, non-comment lines. "Gen" = generated at build time (JS bindings, IPC receivers/serializers). An interactive version with every file is in split-breakdown.html.
+
+*WebCore.framework* (+ PAL)
+```
+Binary                  Files   Gen      Lines  Purpose
+WebCore (shared)         1179    28    299,136  more than one process
+WebCore_WebContent       4821  1617  1,253,517  WebContent only
+WebCore_UI                102     1     10,296  UI process only
+WebCore_Network            45     1     14,463  Network process only
+WebCore_GPU                24     1      2,701  GPU process only
+WebCore_Legacy             44     2      3,882  WebKitLegacy/tests only
+(in webpushd)               1     0        167  webpushd only
+Not built                 298    99     39,078  no process reaches it
+```
+
+*WebKit.framework*
+```
+Binary                  Files   Gen      Lines  Purpose
+WebKit (UI)               760     8    188,039  UI process, public API
+WebKit_Shared             454   158    295,141  more than one process
+WebKit_WebContent         441    76    157,198  WebContent only
+WebKit_InjectedBundle      34     0      3,250  bundle SPI (re-exported)
+WebKit_Network            122     0     39,047  Network process only
+WebKit_GPU                 98     0     20,667  GPU process only
+WebKit_Tests                7     0        388  tests only
+(in daemons/tool)          20     0      3,795  adattributiond, webpushd
+Not built                 221     7     66,985  no process reaches it
+```
+
+*JavaScriptCore.framework* (new)
+```
+Binary                  Files      Lines  Purpose
+JavaScriptCore           1232    408,718  JS engine + public API
+JavaScriptCore_Shared     366     66,301  WTF, bmalloc + 20 JSC files
+```
+• *JavaScriptCore_Shared:* WTF, bmalloc/libpas, ArrayBuffer/DataView, Yarr regex, Options, ExecutableAllocator (Lockdown Mode `disableJIT`), and a new `JSC::initializeWithoutJavaScript()`. Every process loads it.
+• *JavaScriptCore:* re-exports JavaScriptCore_Shared, so clients don't change. UI, WebContent and Network load it; GPU and the daemons don't.
+
+*What each process loads* (% of the 13,466 files / 4.13M lines the Mac build compiles into WebKit's products)
+```
+Process       Binaries  Files      Lines  %files  %lines
+UI                  17  12080  3,727,618     90%     90%
+WebContent          12  11270  3,605,281     84%     87%
+Network             10   6116  2,237,401     45%     54%
+GPU                 10   4864  1,805,966     36%     44%
+adattributiond       7   4722  1,775,698     35%     43%
+webpushd             7   4727  1,778,198     35%     43%
+```
+• Splitting JSC takes ~409k lines (the engine) out of GPU and the daemons.
+• About 60% of what GPU still loads is unsplit third-party code that shared WebCore links: libwebrtc (760k lines), ANGLE (306k), dav1d, WebGPU.
+• UI loads 90% because WebKit re-exports WebKitLegacy, which links every WebCore binary (accepted hole).
+
+*Status*
+• Builds: split and baseline, arm64e, 0 failures.
+• Tests:
+  • Full API run before the JSC split: split 13,093 vs baseline 13,087 passing.
+  • After the JSC split: 797 of 803 targeted API tests pass, and the failures match the baseline or are known flaky. Layout pass 1: 9 unexpected vs 11 on baseline.
+  • GPU processes map only JavaScriptCore_Shared at runtime.
+• The one split-only layout failure (an inspector test under site isolation) is a pre-existing race: the split's slower launches expose it, and the baseline fails the same way when the iframe is slow.
+• Cost: split processes spend ~0.6 s more in dyld (weak flat-namespace imports). Tests run 2-2.5x slower.

@@ -1,0 +1,9 @@
+Network	\.dir/(UIProcess|WebProcess|GPUProcess)/
+Network	\.dir/(dom|html|css|style|rendering|editing|layout|svg|bindings/js|animation|accessibility|xml)/|DerivedSources/JS[A-Z]
+GPU	\.dir/(UIProcess|WebProcess|NetworkProcess)/
+GPU	\.dir/(dom|html|css|style|rendering|editing|layout|svg|bindings/js|animation|accessibility|xml|loader)/|DerivedSources/JS[A-Z]
+WebContent	\.dir/(UIProcess|NetworkProcess|GPUProcess)/
+UI	\.dir/(WebProcess|NetworkProcess|GPUProcess)/
+UI	\.dir/(dom|html|css|style|rendering|editing|layout|svg|bindings/js|animation|accessibility|xml)/|DerivedSources/JS[A-Z]
+UI	\.dir/(editing|loader|history|page)/
+Network	\.dir/(editing|loader/(FrameLoader|DocumentLoader)|history|page/(Page|Local))

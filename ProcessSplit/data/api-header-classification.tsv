@@ -1,0 +1,508 @@
+header_path	visibility	category	export_markers	platform	notes
+Source/WebKit/Platform/cocoa/CocoaObjectForKeyHelpers.h	private	Both	4		
+Source/WebKit/Platform/cocoa/WKCrashReporter.h	private	Both	0		used by every process
+Source/WebKit/Platform/unix/EnvironmentUtilities.h	private	Both	2		used by service entry points
+Source/WebKit/Shared/API/Cocoa/WKBrowsingContextHandle.h	private	Both	1		created in UI (WKWebView _handle) and in bundle (WKWebProcessPlugInBrowserContextController handle)
+Source/WebKit/Shared/API/Cocoa/WKBrowsingContextHandlePrivate.h	private	Both	0		
+Source/WebKit/Shared/API/Cocoa/WKDataDetectorTypes.h	public	None	0		enum-only, used by UI API
+Source/WebKit/Shared/API/Cocoa/WKDragDestinationAction.h	private	None	0		enum-only, used by UI API
+Source/WebKit/Shared/API/Cocoa/WKFoundation.h	public	None	2		macros only
+Source/WebKit/Shared/API/Cocoa/WKMain.h	private	Entry	4		WKXPCServiceMain (all XPC services) + daemon mains (adattributiond, webpushd, webpushtool); see roots.md section 1
+Source/WebKit/Shared/API/Cocoa/WebKit.h	public	None	0		umbrella header
+Source/WebKit/Shared/API/Cocoa/WebKitPrivate.h	private	None	0		umbrella header
+Source/WebKit/Shared/API/Cocoa/_WKFrameHandle.h	private	Both	1		wraps API::FrameHandle; UI and bundle
+Source/WebKit/Shared/API/Cocoa/_WKHitTestResult.h	private	UI	1		implemented in Shared/API/Cocoa/_WKHitTestResult.mm but only created by UI-side API
+Source/WebKit/Shared/API/Cocoa/_WKNSFileManagerExtras.h	private	UI	0		category on NSFileManager
+Source/WebKit/Shared/API/Cocoa/_WKNSWindowExtras.h	private	UI	0		category on NSWindow
+Source/WebKit/Shared/API/Cocoa/_WKRemoteObjectInterface.h	private	Both	1		used by UI app and by injected bundles
+Source/WebKit/Shared/API/Cocoa/_WKRemoteObjectRegistry.h	private	Both	1		UIRemoteObjectRegistry / WebRemoteObjectRegistry back it
+Source/WebKit/Shared/API/Cocoa/_WKRenderingProgressEvents.h	private	None	0		enum-only, used by UI and bundle API
+Source/WebKit/Shared/API/Cocoa/_WKSameDocumentNavigationType.h	private	None	0		enum-only, used by UI API
+Source/WebKit/Shared/API/c/WKActionMenuItemTypes.h	private	Both	0		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKActionMenuTypes.h	private	Both	0		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKArray.h	private	Both	5		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKBase.h	private	Both	0		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKCertificateInfo.h	private	Both	1		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKContextMenuItem.h	private	Both	13		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKContextMenuItemTypes.h	private	Both	0		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKData.h	private	Both	5		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKDeclarationSpecifiers.h	private	Both	6		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKDeprecated.h	private	Both	0		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKDiagnosticLoggingResultType.h	private	Both	0		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKDictionary.h	private	Both	5		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKErrorRef.h	private	Both	6		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKEvent.h	private	Both	0		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKFindOptions.h	private	Both	0		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKGeometry.h	private	Both	9		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKImage.h	private	Both	3		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKImmediateActionTypes.h	private	Both	0		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKMutableArray.h	private	Both	4		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKMutableDictionary.h	private	Both	3		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKNumber.h	private	Both	9		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKPageLoadTypes.h	private	Both	0		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKPageVisibilityTypes.h	private	Both	0		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKPluginInformation.h	private	Both	14		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKRenderLayer.h	private	Both	16		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKRenderObject.h	private	Both	10		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKSecurityOriginRef.h	private	Both	9		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKSerializedScriptValue.h	private	Both	3		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKString.h	private	Both	12		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKStringPrivate.h	private	Both	2		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKType.h	private	Both	3		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKURL.h	private	Both	10		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKURLRequest.h	private	Both	7		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKURLResponse.h	private	Both	7		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKUserContentInjectedFrames.h	private	Both	0		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKUserContentURLPattern.h	private	Both	7		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/WKUserScriptInjectionTime.h	private	Both	0		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/cf/WKErrorCF.h	private	Both	2		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/cf/WKStringCF.h	private	Both	2		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/cf/WKURLCF.h	private	Both	2		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/cg/WKImageCG.h	private	Both	3		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/cocoa/WKBaseMac.h	private	Both	0		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/cocoa/WKCertificateInfoMac.h	private	Both	4		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/cocoa/WKObjCTypeWrapperRef.h	private	Both	1		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/cocoa/WKURLRequestNS.h	private	Both	2		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/cocoa/WKURLResponseNS.h	private	Both	2		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/cocoa/WKWebArchiveRef.h	private	Both	8		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/API/c/cocoa/WKWebArchiveResource.h	private	Both	6		C API object types usable from UI and injected bundle
+Source/WebKit/Shared/WebPushDaemonConstants.h	private	None	0		constants for webpushd clients
+Source/WebKit/UIProcess/API/C/WKAuthenticationChallenge.h	private	UI	5		
+Source/WebKit/UIProcess/API/C/WKAuthenticationDecisionListener.h	private	UI	4		
+Source/WebKit/UIProcess/API/C/WKBackForwardListItemRef.h	private	UI	4		
+Source/WebKit/UIProcess/API/C/WKBackForwardListRef.h	private	UI	10		
+Source/WebKit/UIProcess/API/C/WKContext.h	private	UI	41		
+Source/WebKit/UIProcess/API/C/WKContextConfigurationRef.h	private	UI	39		
+Source/WebKit/UIProcess/API/C/WKContextDownloadClient.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKContextHistoryClient.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKContextInjectedBundleClient.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKContextMenuListener.h	private	UI	2		
+Source/WebKit/UIProcess/API/C/WKContextPrivate.h	private	UI	34		
+Source/WebKit/UIProcess/API/C/WKCookieManager.h	private	UI	10		
+Source/WebKit/UIProcess/API/C/WKCredential.h	private	UI	4		
+Source/WebKit/UIProcess/API/C/WKCredentialTypes.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKDownloadClient.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKDownloadRef.h	private	UI	6		
+Source/WebKit/UIProcess/API/C/WKFeature.h	private	UI	6		
+Source/WebKit/UIProcess/API/C/WKFormSubmissionListener.h	private	UI	2		
+Source/WebKit/UIProcess/API/C/WKFrame.h	private	UI	21		
+Source/WebKit/UIProcess/API/C/WKFrameHandleRef.h	private	UI	2		
+Source/WebKit/UIProcess/API/C/WKFrameInfoRef.h	private	UI	5		
+Source/WebKit/UIProcess/API/C/WKFramePolicyListener.h	private	UI	7		
+Source/WebKit/UIProcess/API/C/WKGeolocationManager.h	private	UI	5		
+Source/WebKit/UIProcess/API/C/WKGeolocationPermissionRequest.h	private	UI	3		
+Source/WebKit/UIProcess/API/C/WKGeolocationPosition.h	private	UI	4		
+Source/WebKit/UIProcess/API/C/WKHTTPCookieStoreRef.h	private	UI	3		
+Source/WebKit/UIProcess/API/C/WKHitTestResultRef.h	private	UI	10		
+Source/WebKit/UIProcess/API/C/WKIconDatabase.h	private	UI	12		
+Source/WebKit/UIProcess/API/C/WKInspector.h	private	UI	19		
+Source/WebKit/UIProcess/API/C/WKJSHandleRef.h	private	UI	2		
+Source/WebKit/UIProcess/API/C/WKKeyValueStorageManager.h	private	UI	8		
+Source/WebKit/UIProcess/API/C/WKLayoutMode.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKMediaKeySystemPermissionCallback.h	private	UI	2		
+Source/WebKit/UIProcess/API/C/WKMessageListener.h	private	UI	2		
+Source/WebKit/UIProcess/API/C/WKMockMediaDevice.h	private	UI	5		
+Source/WebKit/UIProcess/API/C/WKNativeEvent.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKNavigationActionRef.h	private	UI	7		
+Source/WebKit/UIProcess/API/C/WKNavigationDataRef.h	private	UI	5		
+Source/WebKit/UIProcess/API/C/WKNavigationRef.h	private	UI	1		
+Source/WebKit/UIProcess/API/C/WKNavigationResponseRef.h	private	UI	4		
+Source/WebKit/UIProcess/API/C/WKNotification.h	private	UI	13		
+Source/WebKit/UIProcess/API/C/WKNotificationManager.h	private	UI	9		
+Source/WebKit/UIProcess/API/C/WKNotificationPermissionRequest.h	private	UI	3		
+Source/WebKit/UIProcess/API/C/WKNotificationProvider.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKOpenPanelParametersRef.h	private	UI	9		
+Source/WebKit/UIProcess/API/C/WKOpenPanelResultListener.h	private	UI	4		
+Source/WebKit/UIProcess/API/C/WKPage.h	private	UI	139		
+Source/WebKit/UIProcess/API/C/WKPageConfigurationRef.h	private	UI	22		
+Source/WebKit/UIProcess/API/C/WKPageContextMenuClient.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKPageDiagnosticLoggingClient.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKPageFindClient.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKPageFindMatchesClient.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKPageFormClient.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKPageFullScreenClient.h	private	UI	1		
+Source/WebKit/UIProcess/API/C/WKPageGroup.h	private	UI	9		
+Source/WebKit/UIProcess/API/C/WKPageInjectedBundleClient.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKPageLoaderClient.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKPageNavigationClient.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKPagePolicyClient.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKPagePrivate.h	private	UI	88		
+Source/WebKit/UIProcess/API/C/WKPageRenderingProgressEvents.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKPageResourceLoadClient.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKPageStateClient.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKPageUIClient.h	private	UI	10		
+Source/WebKit/UIProcess/API/C/WKPluginLoadPolicy.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKPreferencesRef.h	private	UI	155		
+Source/WebKit/UIProcess/API/C/WKPreferencesRefPrivate.h	private	UI	274		
+Source/WebKit/UIProcess/API/C/WKProcessTerminationReason.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKProtectionSpace.h	private	UI	8		
+Source/WebKit/UIProcess/API/C/WKProtectionSpaceTypes.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/WKQueryPermissionResultCallback.h	private	UI	4		
+Source/WebKit/UIProcess/API/C/WKResourceCacheManager.h	private	UI	4		
+Source/WebKit/UIProcess/API/C/WKScriptMessageRef.h	private	UI	3		
+Source/WebKit/UIProcess/API/C/WKSessionStateRef.h	private	UI	3		
+Source/WebKit/UIProcess/API/C/WKTestingSupport.h	private	UI	1		
+Source/WebKit/UIProcess/API/C/WKTextChecker.h	private	UI	1		
+Source/WebKit/UIProcess/API/C/WKUserContentControllerRef.h	private	UI	9		
+Source/WebKit/UIProcess/API/C/WKUserContentExtensionStoreRef.h	private	UI	5		
+Source/WebKit/UIProcess/API/C/WKUserMediaPermissionRequest.h	private	UI	8		
+Source/WebKit/UIProcess/API/C/WKUserScriptRef.h	private	UI	5		
+Source/WebKit/UIProcess/API/C/WKWebsiteDataStoreConfigurationRef.h	private	UI	44		
+Source/WebKit/UIProcess/API/C/WKWebsiteDataStoreRef.h	private	UI	98		
+Source/WebKit/UIProcess/API/C/WKWebsitePolicies.h	private	UI	18		
+Source/WebKit/UIProcess/API/C/WKWindowFeaturesRef.h	private	UI	1		
+Source/WebKit/UIProcess/API/C/WebKit2_C.h	private	UI	0		
+Source/WebKit/UIProcess/API/C/cg/WKIconDatabaseCG.h	private	UI	2		
+Source/WebKit/UIProcess/API/C/cocoa/WKContextPrivateMac.h	private	UI	16		
+Source/WebKit/UIProcess/API/C/cocoa/WKFrameMac.h	private	UI	1		
+Source/WebKit/UIProcess/API/C/cocoa/WKNotificationPrivateMac.h	private	UI	1		
+Source/WebKit/UIProcess/API/C/cocoa/WKPagePrivateMac.h	private	UI	7		
+Source/WebKit/UIProcess/API/C/cocoa/WKProtectionSpaceNS.h	private	UI	1		
+Source/WebKit/UIProcess/API/C/cocoa/WKWebsiteDataStoreRefPrivateMac.h	private	UI	1		
+Source/WebKit/UIProcess/API/C/mac/WKInspectorPrivateMac.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/NSAttributedString.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/NSAttributedStringPrivate.h	private	UI	3		
+Source/WebKit/UIProcess/API/Cocoa/WKBackForwardList.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKBackForwardListItem.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKBackForwardListItemPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKBackForwardListPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKBrowsingContextController.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKBrowsingContextControllerPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKBrowsingContextGroup.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKBrowsingContextGroupPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKBrowsingContextHistoryDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKBrowsingContextLoadDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKBrowsingContextLoadDelegatePrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKBrowsingContextPolicyDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKContentRuleList.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKContentRuleListPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKContentRuleListStore.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKContentRuleListStorePrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKContentWorld.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKContentWorldConfiguration.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKContentWorldPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKContextMenuElementInfo.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKContextMenuElementInfoPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKDOMNodeSnapshot.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKDownload.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKDownloadDelegate.h	public	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKDownloadDelegatePrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKError.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKErrorPrivate.h	private	UI	5		
+Source/WebKit/UIProcess/API/Cocoa/WKFindConfiguration.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKFindResult.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKFormInfo.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKFrameInfo.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKFrameInfoPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKHTTPCookieStore.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKHTTPCookieStorePrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKHistoryDelegatePrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKHitTestResult.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKImmersiveEnvironment.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKImmersiveEnvironmentDelegate.h	public	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKImmersiveEnvironmentPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKJSHandle.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKMenuItemIdentifiersPrivate.h	private	UI	52		
+Source/WebKit/UIProcess/API/Cocoa/WKNavigation.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKNavigationAction.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKNavigationActionPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKNavigationData.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKNavigationDelegate.h	public	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKNavigationDelegatePrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKNavigationPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKNavigationPrivateForTesting.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKNavigationResponse.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKNavigationResponsePrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKOpenPanelParameters.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKOpenPanelParametersPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKPDFConfiguration.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKPreferences.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKPreferencesPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKPreviewActionItem.h	public	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKPreviewActionItemIdentifiers.h	public	UI	4		
+Source/WebKit/UIProcess/API/Cocoa/WKPreviewElementInfo.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKProcessPool.h	public	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/WKProcessPoolPrivate.h	private	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/WKScriptMessage.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKScriptMessageHandler.h	public	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKScriptMessageHandlerWithReply.h	public	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKSecurityOrigin.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKSecurityOriginPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKSnapshotConfiguration.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKSnapshotConfigurationPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKUIDelegate.h	public	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKUIDelegatePrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKURLSchemeHandler.h	public	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKURLSchemeTask.h	public	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKURLSchemeTaskPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKUserContentController.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKUserContentControllerPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKUserScript.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKUserScriptPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKView.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKViewPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebArchive.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtension.h	public	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionAction.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionActionPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionCommand.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionCommandPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionContext.h	public	UI	13		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionContextPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionController.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionControllerConfiguration.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionControllerConfigurationPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionControllerDelegate.h	public	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionControllerDelegatePrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionControllerPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionDataRecord.h	public	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionDataRecordPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionDataType.h	public	UI	3		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionMatchPattern.h	public	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionMatchPatternPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionMessagePort.h	public	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionMessagePortPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionPermission.h	public	UI	16		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionPermissionPrivate.h	private	UI	3		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionTab.h	public	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionTabConfiguration.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionWindow.h	public	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionWindowConfiguration.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKWebView.h	public	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/WKWebViewConfiguration.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKWebViewConfigurationPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebViewPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebViewPrivateForTesting.h	private	UI	4		
+Source/WebKit/UIProcess/API/Cocoa/WKWebpagePreferences.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKWebpagePreferencesPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWebsiteDataRecord.h	public	UI	16		
+Source/WebKit/UIProcess/API/Cocoa/WKWebsiteDataRecordPrivate.h	private	UI	11		
+Source/WebKit/UIProcess/API/Cocoa/WKWebsiteDataStore.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKWebsiteDataStorePrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/WKWindowFeatures.h	public	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/WKWindowFeaturesPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKActivatedElementInfo.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKAppHighlight.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKAppHighlightDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKApplicationManifest.h	private	UI	3		
+Source/WebKit/UIProcess/API/Cocoa/_WKArchiveConfiguration.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKArchiveExclusionRule.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKAttachment.h	private	UI	3		
+Source/WebKit/UIProcess/API/Cocoa/_WKAuthenticationExtensionsClientInputs.h	private	UI	3		
+Source/WebKit/UIProcess/API/Cocoa/_WKAuthenticationExtensionsClientOutputs.h	private	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/_WKAuthenticatorAssertionResponse.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKAuthenticatorAttachment.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKAuthenticatorAttestationResponse.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKAuthenticatorResponse.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKAuthenticatorSelectionCriteria.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKAutomationDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKAutomationSession.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKAutomationSessionConfiguration.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKAutomationSessionDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKAutomationSessionPrivateForTesting.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKContentRuleListAction.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKContentWorldConfiguration.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKContextMenuElementInfo.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKCustomHeaderFields.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKDataTask.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKDataTaskDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKDiagnosticLoggingDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKDownload.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKDownloadDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKElementAction.h	private	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/_WKErrorRecoveryAttempting.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKExperimentalFeature.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKFeature.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKFindDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKFindOptions.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKFocusedElementInfo.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKFormInputSession.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKFrameTreeNode.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKFullscreenDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKGeolocationCoreLocationProvider.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKGeolocationPosition.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKIconLoadingDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKInputDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKInspector.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKInspectorConfiguration.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKInspectorDebuggableInfo.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKInspectorDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKInspectorExtension.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKInspectorExtensionDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKInspectorExtensionHost.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKInspectorIBActions.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKInspectorPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKInspectorPrivateForTesting.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKInspectorWindow.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKInternalDebugFeature.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKJSHandle.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKLayoutMode.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKLinkIconParameters.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKMediaCapturePermissionPromptConfiguration.h	private	UI	4		
+Source/WebKit/UIProcess/API/Cocoa/_WKModalContainerInfo.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKNSStringExtras.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKNSURLExtras.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKNotificationData.h	private	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/_WKOverlayScrollbarStyle.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKPageLoadTiming.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKProcessPoolConfiguration.h	private	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/_WKPublicKeyCredentialCreationOptions.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKPublicKeyCredentialDescriptor.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKPublicKeyCredentialEntity.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKPublicKeyCredentialParameters.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKPublicKeyCredentialRelyingPartyEntity.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKPublicKeyCredentialRequestOptions.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKPublicKeyCredentialUserEntity.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKRectEdge.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKRemoteWebInspectorViewController.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKRemoteWebInspectorViewControllerPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKResidentKeyRequirement.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKResourceLoadDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKResourceLoadInfo.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKResourceLoadStatisticsFirstParty.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKResourceLoadStatisticsThirdParty.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKSessionState.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKSystemPreferences.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKTapHandlingResult.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKTargetedElementInfo.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKTargetedElementRequest.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKTextExtraction.h	private	UI	4		
+Source/WebKit/UIProcess/API/Cocoa/_WKTextInputContext.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKTextManipulationConfiguration.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKTextManipulationDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKTextManipulationExclusionRule.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKTextManipulationItem.h	private	UI	4		
+Source/WebKit/UIProcess/API/Cocoa/_WKTextManipulationToken.h	private	UI	5		
+Source/WebKit/UIProcess/API/Cocoa/_WKTextPreview.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKTextRun.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKThumbnailView.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKTouchEventGenerator.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKTranslationDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKUserContentExtensionStore.h	private	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/_WKUserContentExtensionStorePrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKUserContentFilter.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKUserContentFilterPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKUserContentWorld.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKUserInitiatedAction.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKUserStyleSheet.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKUserVerificationRequirement.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKViewportFitEdges.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKVisitedLinkStore.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebAuthenticationAssertionResponse.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebAuthenticationPanel.h	private	UI	11		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebAuthenticationPanelForTesting.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtension.h	private	UI	4		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionAction.h	private	UI	3		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionBookmarkConfiguration.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionBookmarks.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionCommand.h	private	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionCommandPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionContext.h	private	UI	14		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionContextPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionController.h	private	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionControllerConfiguration.h	private	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionControllerConfigurationPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionControllerPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionDataRecord.h	private	UI	3		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionDataType.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionMatchPattern.h	private	UI	3		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionMatchPatternPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionMessagePort.h	private	UI	3		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionMessagePortPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionNotification.h	private	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionPrivate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionSidebar.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionTab.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionTabCreationOptions.h	private	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionWindow.h	private	UI	0		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebExtensionWindowCreationOptions.h	private	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebPushAction.h	private	UI	5		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebPushDaemonConnection.h	private	UI	4		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebPushMessage.h	private	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebPushSubscriptionData.h	private	UI	2		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebsiteDataSize.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebsiteDataStoreConfiguration.h	private	UI	1		
+Source/WebKit/UIProcess/API/Cocoa/_WKWebsiteDataStoreDelegate.h	private	UI	0		
+Source/WebKit/UIProcess/API/Swift/URLSchemeHandler.swift	public-swift	UI	6		
+Source/WebKit/UIProcess/API/Swift/WebPage+BackForwardList.swift	public-swift	UI	13		
+Source/WebKit/UIProcess/API/Swift/WebPage+Configuration.swift	public-swift	UI	34		
+Source/WebKit/UIProcess/API/Swift/WebPage+DialogPresenting.swift	public-swift	UI	9		
+Source/WebKit/UIProcess/API/Swift/WebPage+FormInfo.swift	public-swift	UI	7		
+Source/WebKit/UIProcess/API/Swift/WebPage+FrameInfo.swift	public-swift	UI	6		
+Source/WebKit/UIProcess/API/Swift/WebPage+ImmersiveEnvironment.swift	public-swift	UI	4		
+Source/WebKit/UIProcess/API/Swift/WebPage+Navigation.swift	public-swift	UI	2		
+Source/WebKit/UIProcess/API/Swift/WebPage+NavigationDeciding.swift	public-swift	UI	20		
+Source/WebKit/UIProcess/API/Swift/WebPage+NavigationPreferences.swift	public-swift	UI	15		
+Source/WebKit/UIProcess/API/Swift/WebPage+NewCodable.swift	public-swift	UI	2		
+Source/WebKit/UIProcess/API/Swift/WebPage+SPI.swift	public-swift	UI	23		
+Source/WebKit/UIProcess/API/Swift/WebPage+Transferable.swift	public-swift	UI	9		
+Source/WebKit/UIProcess/API/Swift/WebPage.swift	public-swift	UI	49		
+Source/WebKit/UIProcess/API/cpp/WKCast.h	private	Both	1		header-only C++ helper
+Source/WebKit/UIProcess/API/cpp/WKRetainPtr.h	private	Both	0		header-only C++ helper usable from UI and bundle C API clients
+Source/WebKit/UIProcess/API/ios/WKWebViewPrivateForTestingIOS.h	private	UI	0	iOS	
+Source/WebKit/UIProcess/API/mac/WKWebViewPrivateForTestingMac.h	private	UI	0		
+Source/WebKit/UIProcess/Cocoa/PreferenceObserver.h	private	UI	1		
+Source/WebKit/UIProcess/Cocoa/SOAuthorization/SOAuthorizationNSURLExtras.h	private	UI	0		
+Source/WebKit/UIProcess/Cocoa/_WKCaptionStyleMenuController.h	private	UI	2		
+Source/WebKit/UIProcess/Extensions/Cocoa/_WKWebExtensionDeclarativeNetRequestRule.h	private	UI	4		
+Source/WebKit/UIProcess/Extensions/Cocoa/_WKWebExtensionDeclarativeNetRequestTranslator.h	private	UI	2		
+Source/WebKit/UIProcess/_WKWebViewPrintFormatter.h	private	UI	1		
+Source/WebKit/UIProcess/ios/fullscreen/FullscreenTouchSecheuristic.h	private	UI	5	iOS	
+Source/WebKit/UIProcess/ios/fullscreen/FullscreenTouchSecheuristicParameters.h	private	UI	1	iOS	
+Source/WebKit/WebProcess/API/Cocoa/WKWebProcess.h	private	Bundle	1		
+Source/WebKit/WebProcess/Extensions/Cocoa/_WKWebExtensionWebNavigationURLFilter.h	private	Bundle	2		used by WebProcess/Extensions (WebContent); exported for tests
+Source/WebKit/WebProcess/Extensions/Cocoa/_WKWebExtensionWebRequestFilter.h	private	Bundle	3		used by WebProcess/Extensions (WebContent); exported for tests
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKDOMDocument.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKDOMElement.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKDOMNode.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKDOMNodePrivate.h	private	Bundle	0		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKDOMRange.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKDOMRangePrivate.h	private	Bundle	0		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKDOMText.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKDOMTextIterator.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKWebProcessPlugIn.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKWebProcessPlugInBrowserContextController.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKWebProcessPlugInBrowserContextControllerPrivate.h	private	Bundle	0		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKWebProcessPlugInCSSStyleDeclarationHandle.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKWebProcessPlugInEditingDelegate.h	private	Bundle	0		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKWebProcessPlugInFrame.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKWebProcessPlugInFramePrivate.h	private	Bundle	0		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKWebProcessPlugInHitTestResult.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKWebProcessPlugInLoadDelegate.h	private	Bundle	0		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKWebProcessPlugInNodeHandle.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKWebProcessPlugInPageGroup.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKWebProcessPlugInPrivate.h	private	Bundle	0		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKWebProcessPlugInRangeHandle.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/Cocoa/WKWebProcessPlugInScriptWorld.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundle.h	private	Bundle	6		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundleBackForwardList.h	private	Bundle	5		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundleBackForwardListItem.h	private	Bundle	10		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundleDOMWindowExtension.h	private	Bundle	4		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundleFileHandleRef.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundleFrame.h	private	Bundle	29		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundleFramePrivate.h	private	Bundle	14		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundleHitTestResult.h	private	Bundle	19		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundleInitialize.h	private	Bundle	0		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundleNavigationAction.h	private	Bundle	6		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundleNavigationActionPrivate.h	private	Bundle	3		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundleNodeHandle.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundleNodeHandlePrivate.h	private	Bundle	29		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundlePage.h	private	Bundle	43		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundlePageBanner.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundlePageContextMenuClient.h	private	Bundle	0		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundlePageEditorClient.h	private	Bundle	0		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundlePageFormClient.h	private	Bundle	0		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundlePageLoaderClient.h	private	Bundle	0		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundlePageOverlay.h	private	Bundle	6		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundlePagePolicyClient.h	private	Bundle	0		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundlePagePrivate.h	private	Bundle	45		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundlePageResourceLoadClient.h	private	Bundle	0		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundlePageUIClient.h	private	Bundle	0		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundlePrivate.h	private	Bundle	22		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundleRangeHandle.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundleRangeHandlePrivate.h	private	Bundle	4		
+Source/WebKit/WebProcess/InjectedBundle/API/c/WKBundleScriptWorld.h	private	Bundle	10		
+Source/WebKit/WebProcess/InjectedBundle/API/c/cocoa/WKBundleMac.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/c/cocoa/WKBundlePageMac.h	private	Bundle	1		
+Source/WebKit/WebProcess/InjectedBundle/API/c/mac/WKBundlePageBannerMac.h	private	Bundle	2		

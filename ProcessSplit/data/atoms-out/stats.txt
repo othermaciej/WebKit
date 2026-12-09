@@ -1,0 +1,7 @@
+objects 15608
+atoms 10401786
+edges 21465781
+unresolved 2015498
+missing_roots 54
+nonextern_unhandled 0
+promotion_rounds 1

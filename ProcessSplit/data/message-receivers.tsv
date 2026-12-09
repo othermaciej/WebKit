@@ -1,0 +1,226 @@
+messages_in_path	receiver_class	receiving_process	sender_process	in_mac_cmake_build	stream	notes
+Source/WebKit/GPUProcess/GPUConnectionToWebProcess.messages.in	GPUConnectionToWebProcess	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/GPUProcess.messages.in	GPUProcess	GPU	UI	yes		
+Source/WebKit/GPUProcess/RemoteSharedResourceCache.messages.in	RemoteSharedResourceCache	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/ShapeDetection/RemoteBarcodeDetector.messages.in	RemoteBarcodeDetector	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/ShapeDetection/RemoteFaceDetector.messages.in	RemoteFaceDetector	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/ShapeDetection/RemoteTextDetector.messages.in	RemoteTextDetector	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/Model/RemoteMesh.messages.in	RemoteMesh	GPU	WebContent	yes	Stream	GPU_PROCESS_MODEL (macOS 27+)
+Source/WebKit/GPUProcess/graphics/RemoteDisplayListRecorder.messages.in	RemoteDisplayListRecorder	GPU	WebContent	no	Stream	not listed in CMakeLists.txt or DerivedSources-input.xcfilelist; no receiver generated (uncertain: stale file, RemoteDisplayListRecorder.cpp is still compiled per Sources.txt:34)
+Source/WebKit/GPUProcess/graphics/RemoteGraphicsContext.messages.in	RemoteGraphicsContext	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/RemoteGraphicsContextGL.messages.in	RemoteGraphicsContextGL	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/RemoteImageBuffer.messages.in	RemoteImageBuffer	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/RemoteImageBufferSet.messages.in	RemoteImageBufferSet	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/RemoteRenderingBackend.messages.in	RemoteRenderingBackend	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/RemoteSnapshotRecorder.messages.in	RemoteSnapshotRecorder	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteAdapter.messages.in	RemoteAdapter	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteBindGroup.messages.in	RemoteBindGroup	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteBindGroupLayout.messages.in	RemoteBindGroupLayout	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteBuffer.messages.in	RemoteBuffer	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteCommandBuffer.messages.in	RemoteCommandBuffer	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteCommandEncoder.messages.in	RemoteCommandEncoder	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteCompositorIntegration.messages.in	RemoteCompositorIntegration	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteComputePassEncoder.messages.in	RemoteComputePassEncoder	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteComputePipeline.messages.in	RemoteComputePipeline	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteDevice.messages.in	RemoteDevice	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteExternalTexture.messages.in	RemoteExternalTexture	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteGPU.messages.in	RemoteGPU	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemotePipelineLayout.messages.in	RemotePipelineLayout	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemotePresentationContext.messages.in	RemotePresentationContext	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteQuerySet.messages.in	RemoteQuerySet	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteQueue.messages.in	RemoteQueue	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteRenderBundle.messages.in	RemoteRenderBundle	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteRenderBundleEncoder.messages.in	RemoteRenderBundleEncoder	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteRenderPassEncoder.messages.in	RemoteRenderPassEncoder	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteRenderPipeline.messages.in	RemoteRenderPipeline	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteSampler.messages.in	RemoteSampler	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteShaderModule.messages.in	RemoteShaderModule	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteTexture.messages.in	RemoteTexture	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteTextureView.messages.in	RemoteTextureView	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteXRBinding.messages.in	RemoteXRBinding	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteXRProjectionLayer.messages.in	RemoteXRProjectionLayer	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteXRSubImage.messages.in	RemoteXRSubImage	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/WebGPU/RemoteXRView.messages.in	RemoteXRView	GPU	WebContent	yes	Stream	
+Source/WebKit/GPUProcess/graphics/wc/RemoteWCLayerTreeHost.messages.in	RemoteWCLayerTreeHost	GPU		no		Windows only
+Source/WebKit/GPUProcess/media/RemoteAudioDestinationManager.messages.in	RemoteAudioDestinationManager	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteAudioSessionProxy.messages.in	RemoteAudioSessionProxy	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteAudioVideoRendererProxyManager.messages.in	RemoteAudioVideoRendererProxyManager	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteCDMFactoryProxy.messages.in	RemoteCDMFactoryProxy	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteCDMInstanceProxy.messages.in	RemoteCDMInstanceProxy	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteCDMInstanceSessionProxy.messages.in	RemoteCDMInstanceSessionProxy	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteCDMProxy.messages.in	RemoteCDMProxy	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteImageDecoderAVFProxy.messages.in	RemoteImageDecoderAVFProxy	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteLegacyCDMFactoryProxy.messages.in	RemoteLegacyCDMFactoryProxy	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteLegacyCDMProxy.messages.in	RemoteLegacyCDMProxy	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteLegacyCDMSessionProxy.messages.in	RemoteLegacyCDMSessionProxy	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteMediaEngineConfigurationFactoryProxy.messages.in	RemoteMediaEngineConfigurationFactoryProxy	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteMediaPlayerManagerProxy.messages.in	RemoteMediaPlayerManagerProxy	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteMediaPlayerProxy.messages.in	RemoteMediaPlayerProxy	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteMediaResourceLoader.messages.in	RemoteMediaResourceLoader	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteRemoteCommandListenerProxy.messages.in	RemoteRemoteCommandListenerProxy	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/RemoteVideoFrameObjectHeap.messages.in	RemoteVideoFrameObjectHeap	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/media/ios/RemoteMediaSessionHelperProxy.messages.in	RemoteMediaSessionHelperProxy	GPU	WebContent	no (iOS only)		
+Source/WebKit/GPUProcess/webrtc/LibWebRTCCodecsProxy.messages.in	LibWebRTCCodecsProxy	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/webrtc/RemoteAudioMediaStreamTrackRendererInternalUnitManager.messages.in	RemoteAudioMediaStreamTrackRendererInternalUnitManager	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/webrtc/RemoteSampleBufferDisplayLayer.messages.in	RemoteSampleBufferDisplayLayer	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/webrtc/RemoteSampleBufferDisplayLayerManager.messages.in	RemoteSampleBufferDisplayLayerManager	GPU	WebContent	yes		
+Source/WebKit/GPUProcess/webrtc/UserMediaCaptureManagerProxy.messages.in	UserMediaCaptureManagerProxy	GPU	WebContent	yes		capture runs in GPU process on Cocoa
+Source/WebKit/ModelProcess/ModelConnectionToWebProcess.messages.in	ModelConnectionToWebProcess	Model	WebContent	yes		
+Source/WebKit/ModelProcess/ModelProcess.messages.in	ModelProcess	Model	UI	yes		
+Source/WebKit/ModelProcess/ModelProcessModelPlayerManagerProxy.messages.in	ModelProcessModelPlayerManagerProxy	Model	WebContent	yes		
+Source/WebKit/ModelProcess/cocoa/ModelProcessModelPlayerProxy.messages.in	ModelProcessModelPlayerProxy	Model	WebContent	yes		
+Source/WebKit/NetworkProcess/Authentication/AuthenticationManager.messages.in	AuthenticationManager	Network	UI	yes		
+Source/WebKit/NetworkProcess/Cookies/WebCookieManager.messages.in	WebCookieManager	Network	UI	yes		
+Source/WebKit/NetworkProcess/CustomProtocols/LegacyCustomProtocolManager.messages.in	LegacyCustomProtocolManager	Network	UI	yes		
+Source/WebKit/NetworkProcess/NetworkBroadcastChannelRegistry.messages.in	NetworkBroadcastChannelRegistry	Network	WebContent	yes		
+Source/WebKit/NetworkProcess/NetworkConnectionToWebProcess.messages.in	NetworkConnectionToWebProcess	Network	WebContent	yes		
+Source/WebKit/NetworkProcess/NetworkContentRuleListManager.messages.in	NetworkContentRuleListManager	Network	UI	yes		
+Source/WebKit/NetworkProcess/NetworkProcess.messages.in	NetworkProcess	Network	UI	yes		
+Source/WebKit/NetworkProcess/NetworkResourceLoader.messages.in	NetworkResourceLoader	Network	WebContent	yes		
+Source/WebKit/NetworkProcess/NetworkSocketChannel.messages.in	NetworkSocketChannel	Network	WebContent	yes		
+Source/WebKit/NetworkProcess/ServiceWorker/ServiceWorkerDownloadTask.messages.in	ServiceWorkerDownloadTask	Network	WebContent	yes		
+Source/WebKit/NetworkProcess/ServiceWorker/ServiceWorkerFetchTask.messages.in	ServiceWorkerFetchTask	Network	WebContent	yes		
+Source/WebKit/NetworkProcess/ServiceWorker/WebSWServerConnection.messages.in	WebSWServerConnection	Network	WebContent	yes		
+Source/WebKit/NetworkProcess/ServiceWorker/WebSWServerToContextConnection.messages.in	WebSWServerToContextConnection	Network	WebContent	yes		
+Source/WebKit/NetworkProcess/SharedWorker/WebSharedWorkerServerConnection.messages.in	WebSharedWorkerServerConnection	Network	WebContent	yes		
+Source/WebKit/NetworkProcess/SharedWorker/WebSharedWorkerServerToContextConnection.messages.in	WebSharedWorkerServerToContextConnection	Network	WebContent	yes		
+Source/WebKit/NetworkProcess/storage/NetworkStorageManager.messages.in	NetworkStorageManager	Network	WebContent	yes		
+Source/WebKit/NetworkProcess/webrtc/NetworkMDNSRegister.messages.in	NetworkMDNSRegister	Network	WebContent	yes		
+Source/WebKit/NetworkProcess/webrtc/NetworkRTCMonitor.messages.in	NetworkRTCMonitor	Network	WebContent	yes		
+Source/WebKit/NetworkProcess/webrtc/NetworkRTCProvider.messages.in	NetworkRTCProvider	Network	WebContent	yes		
+Source/WebKit/NetworkProcess/webrtc/RTCDataChannelRemoteManagerProxy.messages.in	RTCDataChannelRemoteManagerProxy	Network	WebContent	yes		
+Source/WebKit/NetworkProcess/webtransport/NetworkTransportSession.messages.in	NetworkTransportSession	Network	WebContent	yes		
+Source/WebKit/Shared/API/Cocoa/RemoteObjectRegistry.messages.in	RemoteObjectRegistry	UI|WebContent		yes		MULTI: UIRemoteObjectRegistry (UIProcess/Cocoa) and WebRemoteObjectRegistry (WebProcess/WebPage/Cocoa)
+Source/WebKit/Shared/ApplePay/WebPaymentCoordinatorProxy.messages.in	WebPaymentCoordinatorProxy	UI	WebContent	yes		AMBIGUOUS by platform: UI on mac (!APPLE_PAY_REMOTE_UI), Network on iOS (APPLE_PAY_REMOTE_UI)
+Source/WebKit/Shared/AuxiliaryProcess.messages.in	AuxiliaryProcess	WebContent|Network|GPU|Model		yes		MULTI: base class of every auxiliary process singleton; dispatched in AuxiliaryProcess::dispatchMessage
+Source/WebKit/Shared/IPCConnectionTester.messages.in	IPCConnectionTester	UI|Network|GPU|Model		yes		MULTI, testing only: created by IPCTester
+Source/WebKit/Shared/IPCStreamTester.messages.in	IPCStreamTester	UI|Network|GPU|Model		yes	Stream	MULTI, testing only: created by IPCTester
+Source/WebKit/Shared/IPCTester.messages.in	IPCTester	UI|Network|GPU|Model		yes		MULTI, testing only (IPC_TESTING_API): WebProcessPool, NetworkConnectionToWebProcess, GPUConnectionToWebProcess, ModelConnectionToWebProcess own an IPCTester
+Source/WebKit/Shared/IPCTesterReceiver.messages.in	IPCTesterReceiver	UI|Network|GPU|Model		yes		MULTI, testing only: created by IPCTester; optional Swift receiver (IPC_TESTING_SWIFT)
+Source/WebKit/Shared/Notifications/NotificationManagerMessageHandler.messages.in	NotificationManagerMessageHandler	UI|Network		yes		MULTI: WebNotificationManagerMessageHandler + ServiceWorkerNotificationHandler (UIProcess/Notifications), NetworkNotificationManager (NetworkProcess/Notifications)
+Source/WebKit/UIProcess/Automation/WebAutomationSession.messages.in	WebAutomationSession	UI	WebContent	yes		
+Source/WebKit/UIProcess/Cocoa/PlaybackSessionManagerProxy.messages.in	PlaybackSessionManagerProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/Cocoa/SecItemShimProxy.messages.in	SecItemShimProxy	UI	Network	yes		
+Source/WebKit/UIProcess/Cocoa/VideoPresentationManagerProxy.messages.in	VideoPresentationManagerProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/Downloads/DownloadProxy.messages.in	DownloadProxy	UI	Network	yes		
+Source/WebKit/UIProcess/DrawingAreaProxy.messages.in	DrawingAreaProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/Extensions/WebExtensionContext.messages.in	WebExtensionContext	UI	WebContent	yes		
+Source/WebKit/UIProcess/Extensions/WebExtensionController.messages.in	WebExtensionController	UI	WebContent	yes		
+Source/WebKit/UIProcess/GPU/GPUProcessProxy.messages.in	GPUProcessProxy	UI	GPU	yes		
+Source/WebKit/UIProcess/Inspector/Agents/ProxyingNetworkAgent.messages.in	Inspector::ProxyingNetworkAgent	UI	WebContent	yes		
+Source/WebKit/UIProcess/Inspector/Agents/ProxyingPageAgent.messages.in	Inspector::ProxyingPageAgent	UI	WebContent	yes		
+Source/WebKit/UIProcess/Inspector/RemoteWebInspectorUIProxy.messages.in	RemoteWebInspectorUIProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/Inspector/WebInspectorBackendProxy.messages.in	WebInspectorBackendProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/Inspector/WebInspectorUIExtensionControllerProxy.messages.in	WebInspectorUIExtensionControllerProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/Inspector/WebInspectorUIProxy.messages.in	WebInspectorUIProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/Media/AudioSessionRoutingArbitratorProxy.messages.in	AudioSessionRoutingArbitratorProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/Media/RemoteMediaSessionCoordinatorProxy.messages.in	RemoteMediaSessionCoordinatorProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/Media/RemoteMediaSessionManagerProxy.messages.in	RemoteMediaSessionManagerProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/Model/ModelProcessProxy.messages.in	ModelProcessProxy	UI	Model	yes		
+Source/WebKit/UIProcess/Network/CustomProtocols/LegacyCustomProtocolManagerProxy.messages.in	LegacyCustomProtocolManagerProxy	UI	Network	yes		
+Source/WebKit/UIProcess/Network/NetworkProcessProxy.messages.in	NetworkProcessProxy	UI	Network	yes		
+Source/WebKit/UIProcess/PhoneNumberPossession/WebPhoneNumberPossessionCoordinatorProxy.messages.in	WebPhoneNumberPossessionCoordinatorProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/RemoteLayerTree/RemoteLayerTreeDrawingAreaProxy.messages.in	RemoteLayerTreeDrawingAreaProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/SpeechRecognitionRemoteRealtimeMediaSourceManager.messages.in	SpeechRecognitionRemoteRealtimeMediaSourceManager	UI	WebContent	yes		
+Source/WebKit/UIProcess/SpeechRecognitionServer.messages.in	SpeechRecognitionServer	UI	WebContent	yes		
+Source/WebKit/UIProcess/ViewGestureController.messages.in	ViewGestureController	UI	WebContent	yes		
+Source/WebKit/UIProcess/VisitedLinkStore.messages.in	VisitedLinkStore	UI	WebContent	yes		
+Source/WebKit/UIProcess/WebAuthentication/WebAuthenticatorCoordinatorProxy.messages.in	WebAuthenticatorCoordinatorProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/WebBackForwardList.messages.in	WebBackForwardList	UI	WebContent	yes		optional Swift receiver (BACK_FORWARD_LIST_SWIFT)
+Source/WebKit/UIProcess/WebFrameProxy.messages.in	WebFrameProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/WebFrameProxyFromNetworkProcess.messages.in	WebFrameProxyFromNetworkProcess	UI	Network	yes		UI receiver for messages sent by Network process
+Source/WebKit/UIProcess/WebFullScreenManagerProxy.messages.in	WebFullScreenManagerProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/WebGeolocationManagerProxy.messages.in	WebGeolocationManagerProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/WebLockRegistryProxy.messages.in	WebLockRegistryProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/WebPageProxy.messages.in	WebPageProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/WebPasteboardProxy.messages.in	WebPasteboardProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/WebPermissionControllerProxy.messages.in	WebPermissionControllerProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/WebProcessPool.messages.in	WebProcessPool	UI	WebContent	yes		
+Source/WebKit/UIProcess/WebProcessProxy.messages.in	WebProcessProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/WebScreenOrientationManagerProxy.messages.in	WebScreenOrientationManagerProxy	UI	WebContent	yes		
+Source/WebKit/UIProcess/XR/PlatformXRSystem.messages.in	PlatformXRSystem	UI	WebContent	yes		
+Source/WebKit/UIProcess/glib/AcceleratedBackingStore.messages.in	AcceleratedBackingStore	UI		no		GLib only
+Source/WebKit/UIProcess/ios/SmartMagnificationController.messages.in	SmartMagnificationController	UI	WebContent	no (iOS only)		
+Source/WebKit/UIProcess/ios/WebDeviceOrientationUpdateProviderProxy.messages.in	WebDeviceOrientationUpdateProviderProxy	UI	WebContent	no (iOS only)		
+Source/WebKit/WebProcess/ApplePay/WebPaymentCoordinator.messages.in	WebPaymentCoordinator	WebContent	Network|UI	yes		
+Source/WebKit/WebProcess/Automation/WebAutomationSessionProxy.messages.in	WebAutomationSessionProxy	WebContent	UI	yes		
+Source/WebKit/WebProcess/Databases/IndexedDB/WebIDBConnectionToServer.messages.in	WebIDBConnectionToServer	WebContent	Network	yes		
+Source/WebKit/WebProcess/DigitalCredentials/DigitalCredentialsCoordinator.messages.in	DigitalCredentialsCoordinator	WebContent	UI	yes		
+Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.messages.in	WebExtensionContextProxy	WebContent	UI	yes		
+Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.messages.in	WebExtensionControllerProxy	WebContent	UI	yes		
+Source/WebKit/WebProcess/FullScreen/WebFullScreenManager.messages.in	WebFullScreenManager	WebContent	UI	yes		
+Source/WebKit/WebProcess/GPU/GPUProcessConnection.messages.in	GPUProcessConnection	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/graphics/RemoteGraphicsContextGLProxy.messages.in	RemoteGraphicsContextGLProxy	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/graphics/RemoteImageBufferProxy.messages.in	RemoteImageBufferProxy	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/graphics/RemoteRenderingBackendProxy.messages.in	RemoteRenderingBackendProxy	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/graphics/WebGPU/RemoteGPUProxy.messages.in	RemoteGPUProxy	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/media/AudioVideoRendererRemoteMessageReceiver.messages.in	AudioVideoRendererRemoteMessageReceiver	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/media/MediaPlayerPrivateRemote.messages.in	MediaPlayerPrivateRemote	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/media/RemoteAudioHardwareListener.messages.in	RemoteAudioHardwareListener	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/media/RemoteAudioSession.messages.in	RemoteAudioSession	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/media/RemoteAudioSourceProviderManager.messages.in	RemoteAudioSourceProviderManager	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/media/RemoteCDMInstance.messages.in	RemoteCDMInstance	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/media/RemoteCDMInstanceSession.messages.in	RemoteCDMInstanceSession	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/media/RemoteImageDecoderAVFManager.messages.in	RemoteImageDecoderAVFManager	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/media/RemoteLegacyCDMSession.messages.in	RemoteLegacyCDMSession	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/media/RemoteMediaResourceLoaderProxy.messages.in	RemoteMediaResourceLoaderProxy	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/media/RemoteRemoteCommandListener.messages.in	RemoteRemoteCommandListener	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/media/ios/RemoteMediaSessionHelper.messages.in	RemoteMediaSessionHelper	WebContent	GPU	no (iOS only)		
+Source/WebKit/WebProcess/GPU/webrtc/LibWebRTCCodecs.messages.in	LibWebRTCCodecs	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/webrtc/RemoteVideoFrameObjectHeapProxyProcessor.messages.in	RemoteVideoFrameObjectHeapProxyProcessor	WebContent	GPU	yes		
+Source/WebKit/WebProcess/GPU/webrtc/SampleBufferDisplayLayer.messages.in	SampleBufferDisplayLayer	WebContent	GPU	yes		
+Source/WebKit/WebProcess/Geolocation/WebGeolocationManager.messages.in	WebGeolocationManager	WebContent	UI	yes		
+Source/WebKit/WebProcess/Inspector/RemoteWebInspectorUI.messages.in	RemoteWebInspectorUI	WebContent	UI	yes		WebContent process hosting the Web Inspector frontend page
+Source/WebKit/WebProcess/Inspector/WasmDebuggerDispatcher.messages.in	WasmDebuggerDispatcher	WebContent	UI	yes		
+Source/WebKit/WebProcess/Inspector/WebInspectorBackend.messages.in	WebInspectorBackend	WebContent	UI	yes		
+Source/WebKit/WebProcess/Inspector/WebInspectorInterruptDispatcher.messages.in	WebInspectorInterruptDispatcher	WebContent	UI	yes		
+Source/WebKit/WebProcess/Inspector/WebInspectorUI.messages.in	WebInspectorUI	WebContent		yes		WebContent process hosting the Web Inspector frontend page
+Source/WebKit/WebProcess/Inspector/WebInspectorUIExtensionController.messages.in	WebInspectorUIExtensionController	WebContent	UI	yes		WebContent process hosting the Web Inspector frontend page
+Source/WebKit/WebProcess/Media/RemoteMediaSessionManager.messages.in	RemoteMediaSessionManager	WebContent	UI	yes		
+Source/WebKit/WebProcess/MediaSession/RemoteMediaSessionCoordinator.messages.in	RemoteMediaSessionCoordinator	WebContent	UI	yes		
+Source/WebKit/WebProcess/Model/ModelProcessConnection.messages.in	ModelProcessConnection	WebContent	Model	yes		
+Source/WebKit/WebProcess/Model/ModelProcessModelPlayer.messages.in	ModelProcessModelPlayer	WebContent	Model	yes		
+Source/WebKit/WebProcess/Network/NetworkProcessConnection.messages.in	NetworkProcessConnection	WebContent	Network	yes		
+Source/WebKit/WebProcess/Network/WebResourceLoader.messages.in	WebResourceLoader	WebContent	Network	yes		
+Source/WebKit/WebProcess/Network/WebSocketChannel.messages.in	WebSocketChannel	WebContent	Network	yes		
+Source/WebKit/WebProcess/Network/WebTransportSession.messages.in	WebTransportSession	WebContent	Network	yes		
+Source/WebKit/WebProcess/Network/webrtc/LibWebRTCNetwork.messages.in	LibWebRTCNetwork	WebContent	Network	yes		
+Source/WebKit/WebProcess/Network/webrtc/RTCDataChannelRemoteManager.messages.in	RTCDataChannelRemoteManager	WebContent	Network	yes		
+Source/WebKit/WebProcess/Network/webrtc/WebRTCMonitor.messages.in	WebRTCMonitor	WebContent	Network	yes		
+Source/WebKit/WebProcess/Network/webrtc/WebRTCResolver.messages.in	WebRTCResolver	WebContent	Network	yes		
+Source/WebKit/WebProcess/Notifications/WebNotificationManager.messages.in	WebNotificationManager	WebContent		yes		no DispatchedTo attribute; WebProcess-only by directory
+Source/WebKit/WebProcess/Speech/SpeechRecognitionRealtimeMediaSourceManager.messages.in	SpeechRecognitionRealtimeMediaSourceManager	WebContent	UI	yes		
+Source/WebKit/WebProcess/Storage/WebSWClientConnection.messages.in	WebSWClientConnection	WebContent	Network	yes		
+Source/WebKit/WebProcess/Storage/WebSWContextManagerConnection.messages.in	WebSWContextManagerConnection	WebContent		yes		
+Source/WebKit/WebProcess/Storage/WebSharedWorkerContextManagerConnection.messages.in	WebSharedWorkerContextManagerConnection	WebContent		yes		
+Source/WebKit/WebProcess/Storage/WebSharedWorkerObjectConnection.messages.in	WebSharedWorkerObjectConnection	WebContent	Network	yes		
+Source/WebKit/WebProcess/UserContent/WebUserContentController.messages.in	WebUserContentController	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebCoreSupport/RemoteWebLockRegistry.messages.in	RemoteWebLockRegistry	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebCoreSupport/WebBroadcastChannelRegistry.messages.in	WebBroadcastChannelRegistry	WebContent	Network	yes		
+Source/WebKit/WebProcess/WebCoreSupport/WebDeviceOrientationUpdateProvider.messages.in	WebDeviceOrientationUpdateProvider	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebCoreSupport/WebFileSystemStorageConnection.messages.in	WebFileSystemStorageConnection	WebContent	Network	yes		
+Source/WebKit/WebProcess/WebCoreSupport/WebPermissionController.messages.in	WebPermissionController	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebCoreSupport/WebScreenOrientationManager.messages.in	WebScreenOrientationManager	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebCoreSupport/WebSpeechRecognitionConnection.messages.in	WebSpeechRecognitionConnection	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebPage/Cocoa/TextCheckingControllerProxy.messages.in	TextCheckingControllerProxy	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebPage/CoordinatedGraphics/AcceleratedSurface.messages.in	AcceleratedSurface	WebContent		no		CoordinatedGraphics (GLib) only
+Source/WebKit/WebProcess/WebPage/DrawingArea.messages.in	DrawingArea	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebPage/EventDispatcher.messages.in	EventDispatcher	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebPage/RemoteLayerTree/RemoteScrollingCoordinator.messages.in	RemoteScrollingCoordinator	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebPage/ViewGestureGeometryCollector.messages.in	ViewGestureGeometryCollector	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebPage/ViewUpdateDispatcher.messages.in	ViewUpdateDispatcher	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebPage/VisitedLinkTableController.messages.in	VisitedLinkTableController	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebPage/WebFrame.messages.in	WebFrame	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebPage/WebPage.messages.in	WebPage	WebContent		yes		
+Source/WebKit/WebProcess/WebPage/WebPageTesting.messages.in	WebPageTesting	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebProcess.messages.in	WebProcess	WebContent	UI	yes		
+Source/WebKit/WebProcess/WebStorage/StorageAreaMap.messages.in	StorageAreaMap	WebContent	Network	yes		
+Source/WebKit/WebProcess/XR/PlatformXRSystemProxy.messages.in	PlatformXRSystemProxy	WebContent	UI	yes		
+Source/WebKit/WebProcess/cocoa/PlaybackSessionManager.messages.in	PlaybackSessionManager	WebContent	UI	yes		
+Source/WebKit/WebProcess/cocoa/RemoteCaptureSampleManager.messages.in	RemoteCaptureSampleManager	WebContent	GPU	yes		
+Source/WebKit/WebProcess/cocoa/UserMediaCaptureManager.messages.in	UserMediaCaptureManager	WebContent	GPU	yes		
+Source/WebKit/WebProcess/cocoa/VideoPresentationManager.messages.in	VideoPresentationManager	WebContent	UI	yes		
+Source/WebKit/WebProcess/glib/SystemSettingsManager.messages.in	SystemSettingsManager	WebContent		no		GLib only
+Source/WebKit/WebProcess/glib/UserMediaCaptureManager.messages.in	UserMediaCaptureManager	WebContent		no		GLib only
+Source/WebKit/webpushd/PushClientConnection.messages.in	WebPushD::PushClientConnection	webpushd		yes		NotUsingIPCConnection: decoded from XPC in webpushd daemon, not an IPC::Connection receiver
+Source/WebKit/<derived>/LogStream.messages.in	LogStream	UI	WebContent|Model	yes	Stream	generated by Scripts/generate-derived-log-sources.py; class in Shared/LogStream.mm but only created by UIProcess/Cocoa/AuxiliaryProcessProxyCocoa.mm:249; generated from Platform/LogMessages.in + WebCore/platform/LogMessages.in (PlatformCocoa.cmake:423); WebContent log forwarding when logd blocked
