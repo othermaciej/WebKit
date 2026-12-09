@@ -710,6 +710,14 @@ endmacro()
 macro(_WEBKIT_TARGET_LINK_FRAMEWORK _target)
     foreach (framework IN LISTS ${_target}_FRAMEWORKS)
         get_property(_linked_into GLOBAL PROPERTY ${framework}_LINKED_INTO)
+        # A framework that re-exports the one this framework is linked into provides it too (ENABLE_PROCESS_SPLIT:
+        # JavaScriptCore re-exports JavaScriptCore_Shared, which contains WTF and bmalloc).
+        if (_linked_into)
+            get_property(_reexported_by GLOBAL PROPERTY ${_linked_into}_REEXPORTED_BY)
+            if (_reexported_by AND _reexported_by IN_LIST ${_target}_FRAMEWORKS)
+                set(_linked_into ${_reexported_by})
+            endif ()
+        endif ()
 
         # See if the target is linking a framework that the specified framework is already linked into
         if ((NOT _linked_into) OR (framework STREQUAL _linked_into) OR (NOT _linked_into IN_LIST ${_target}_FRAMEWORKS))

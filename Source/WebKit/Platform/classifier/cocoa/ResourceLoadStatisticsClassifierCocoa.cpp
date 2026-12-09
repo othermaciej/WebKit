@@ -29,6 +29,7 @@
 #if HAVE(CORE_PREDICTION)
 
 #include "Logging.h"
+#include "WebKitFrameworkBundle.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/darwin/WeakLinking.h>
 
@@ -64,7 +65,9 @@ bool ResourceLoadStatisticsClassifierCocoa::classify(unsigned subresourceUnderTo
 
 String ResourceLoadStatisticsClassifierCocoa::storagePath()
 {
-    RetainPtr<CFBundleRef> webKitBundle = CFBundleGetBundleWithIdentifier(CFSTR("com.apple.WebKit"));
+    // Not CFBundleGetBundleWithIdentifier(CFSTR("com.apple.WebKit")): that only finds bundles whose executable is
+    // loaded, and WebKit.framework's binary is not loaded in the Network process when the frameworks are split.
+    RetainPtr<CFBundleRef> webKitBundle = webKitFrameworkCFBundle();
     RetainPtr<CFURLRef> resourceURL = adoptCF(CFBundleCopyResourcesDirectoryURL(webKitBundle.get()));
     resourceURL = adoptCF(CFURLCreateCopyAppendingPathComponent(nullptr, resourceURL.get(), CFSTR("corePrediction_model"), false));
     CFErrorRef error = nullptr;

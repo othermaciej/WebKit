@@ -846,6 +846,7 @@ runtime/ImportMap.cpp
 runtime/IndexingType.cpp
 runtime/IndirectEvalExecutable.cpp
 runtime/InitializeThreading.cpp
+runtime/InitializeWithoutJavaScript.cpp
 runtime/InternalFunction.cpp
 runtime/Intrinsic.cpp
 runtime/IntlCache.cpp

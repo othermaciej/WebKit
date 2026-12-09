@@ -3229,60 +3229,16 @@ void inject(WebPage& webPage, WebFrame& webFrame, WebCore::DOMWrapperWorld& worl
     scope.clearException();
 }
 
+JSObjectRef createJSWrapperForSemaphore(JSContextRef context, IPC::Semaphore&& semaphore)
+{
+    return JSIPCSemaphore::create(WTF::move(semaphore))->createJSWrapper(context);
+}
+
+JSObjectRef createJSWrapperForSharedMemory(JSContextRef context, Ref<SharedMemory>&& sharedMemory)
+{
+    return JSSharedMemory::create(WTF::move(sharedMemory))->createJSWrapper(context);
+}
+
 } // namespace WebKit::IPCTestingAPI
-
-namespace IPC {
-
-template<>
-JSC::JSValue jsValueForDecodedArgumentValue(JSC::JSGlobalObject* globalObject, IPC::Semaphore&& value)
-{
-    auto& vm = globalObject->vm();
-    auto scope = DECLARE_THROW_SCOPE(vm);
-    auto* object = JSC::constructEmptyObject(globalObject, globalObject->objectPrototype());
-    RETURN_IF_EXCEPTION(scope, JSC::JSValue());
-    object->putDirect(vm, JSC::Identifiers::typeAtom(), JSC::jsNontrivialString(vm, "Semaphore"_s));
-    RETURN_IF_EXCEPTION(scope, JSC::JSValue());
-    auto jsValue = toJS(globalObject, WebKit::IPCTestingAPI::JSIPCSemaphore::create(WTF::move(value))->createJSWrapper(toRef(globalObject)));
-    object->putDirect(vm, JSC::Identifiers::valueAtom(), jsValue);
-    RETURN_IF_EXCEPTION(scope, JSC::JSValue());
-    return object;
-}
-
-template<> JSC::JSValue jsValueForDecodedArgumentValue(JSC::JSGlobalObject* globalObject, WebCore::SharedMemory::Handle&& value)
-{
-    using SharedMemory = WebCore::SharedMemory;
-    using Protection = WebCore::SharedMemory::Protection;
-
-    auto dataSize = value.size();
-    auto protection = Protection::ReadWrite;
-    auto sharedMemory = SharedMemory::map(WTF::move(value), protection);
-    if (!sharedMemory) {
-        protection = Protection::ReadOnly;
-        sharedMemory = SharedMemory::map(WTF::move(value), protection);
-        if (!sharedMemory)
-            return JSC::JSValue();
-    }
-
-    auto& vm = globalObject->vm();
-    auto scope = DECLARE_THROW_SCOPE(vm);
-    auto* object = JSC::constructEmptyObject(globalObject, globalObject->objectPrototype());
-    RETURN_IF_EXCEPTION(scope, JSC::JSValue());
-    object->putDirect(vm, JSC::Identifiers::typeAtom(), JSC::jsNontrivialString(vm, "SharedMemory"_s));
-    RETURN_IF_EXCEPTION(scope, JSC::JSValue());
-
-    auto jsValue = toJS(globalObject, WebKit::IPCTestingAPI::JSSharedMemory::create(sharedMemory.releaseNonNull())->createJSWrapper(toRef(globalObject)));
-    object->putDirect(vm, JSC::Identifiers::valueAtom(), jsValue);
-    RETURN_IF_EXCEPTION(scope, JSC::JSValue());
-
-    object->putDirect(vm, JSC::Identifiers::dataSizeAtom(), JSC::JSValue(dataSize));
-    RETURN_IF_EXCEPTION(scope, JSC::JSValue());
-
-    object->putDirect(vm, JSC::Identifiers::protectionAtom(), JSC::jsNontrivialString(vm, protection == Protection::ReadWrite ? "ReadWrite"_s : "ReadOnly"_s));
-    RETURN_IF_EXCEPTION(scope, JSC::JSValue());
-
-    return object;
-}
-
-} // namespace IPC
 
 #endif

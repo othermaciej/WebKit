@@ -42,6 +42,11 @@ set(WebGPU_FRAMEWORKS
     WTF
     bmalloc
 )
+if (ENABLE_PROCESS_SPLIT)
+    # WebGPU only uses WTF and bmalloc, in JavaScriptCore_Shared; the GPU process doesn't load the JavaScript engine
+    # (see Source/JavaScriptCore/ProcessSplit.cmake).
+    list(REMOVE_ITEM WebGPU_FRAMEWORKS JavaScriptCore)
+endif ()
 
 set(WebGPU_PRIVATE_LIBRARIES
     ${COREFOUNDATION_FRAMEWORK}

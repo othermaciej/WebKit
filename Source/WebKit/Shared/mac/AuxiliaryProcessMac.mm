@@ -34,6 +34,7 @@
 #import "SandboxInitializationParameters.h"
 #import "SandboxUtilities.h"
 #import "WKFoundation.h"
+#import "WebKitFrameworkBundle.h"
 #import "XPCServiceEntryPoint.h"
 #import <WebCore/SystemVersion.h>
 #import <mach-o/dyld.h>
@@ -500,10 +501,11 @@ static bool tryApplyCachedSandbox(const SandboxInfo& info)
 }
 #endif // USE(CACHE_COMPILED_SANDBOX)
 
-static inline const NSBundle *webKit2BundleSingleton()
+static inline RetainPtr<NSBundle> webKit2BundleSingleton()
 {
-    const static NeverDestroyed<RetainPtr<NSBundle>> bundle = [NSBundle bundleForClass:NSClassFromString(@"WKWebView")];
-    return bundle.get().get();
+    // Not +[NSBundle bundleForClass:WKWebView]: WKWebView is not loaded in auxiliary processes when the frameworks
+    // are split per process (ENABLE_PROCESS_SPLIT).
+    return webKitFrameworkBundle();
 }
 
 static void getSandboxProfileOrProfilePath(const SandboxInitializationParameters& parameters, String& profileOrProfilePath, bool& isProfilePath)
@@ -642,7 +644,7 @@ static void populateSandboxInitializationParameters(SandboxInitializationParamet
         exitProcess(EX_NOPERM);
     }
 
-    String bundlePath = webKit2BundleSingleton().bundlePath;
+    String bundlePath = [webKit2BundleSingleton() bundlePath];
     // A WebKit framework installed outside /System/Library/Frameworks (e.g. relocated into an
     // app bundle by a spade Performance build, or a development install) is not covered by the
     // system-framework or Cryptex file-map-executable sandbox grants, so the soft-linked
@@ -650,7 +652,7 @@ static void populateSandboxInitializationParameters(SandboxInitializationParamet
     // allow mapping that one dylib; shipping root and Cryptex installs are unaffected.
     bool isRelocatedFramework = !bundlePath.startsWith("/System/Library/Frameworks"_s);
     if (isRelocatedFramework)
-        bundlePath = webKit2BundleSingleton().bundlePath.stringByDeletingLastPathComponent;
+        bundlePath = [webKit2BundleSingleton() bundlePath].stringByDeletingLastPathComponent;
 
     sandboxParameters.addPathParameter("WEBKIT2_FRAMEWORK_DIR"_s, makeUTF8CString(bundlePath));
     sandboxParameters.addParameter("WK_FRAMEWORKS_ARE_RELOCATED"_s, isRelocatedFramework ? "YES"_s : "NO"_s);

@@ -37,6 +37,19 @@ if (USE_APPLE_INTERNAL_SDK)
     list(APPEND WebKitLegacy_PRIVATE_INCLUDE_DIRECTORIES ${WebKitAdditions_HEADERS_DIR})
 endif ()
 
+# Process split (prototype, Mac CMake only; see Source/cmake/WebKitProcessSplit.cmake): WebKitLegacy runs all of
+# WebCore in the client's process, so it links every WebCore binary, not only the shared WebCore one.
+# -dead_strip_dylibs drops the ones it doesn't use. WebKit (configured later) keeps re-exporting WebKitLegacy.
+if (ENABLE_PROCESS_SPLIT)
+    foreach (_binary WebCore_UI WebCore_WebContent WebCore_Network WebCore_GPU WebCore_Legacy)
+        if (TARGET ${_binary})
+            list(APPEND WebKitLegacy_PRIVATE_LIBRARIES ${_binary})
+        else ()
+            message(WARNING "ENABLE_PROCESS_SPLIT: split binary ${_binary} is not defined; WebKitLegacy will not link it")
+        endif ()
+    endforeach ()
+endif ()
+
 set(WebKitLegacy_INTERFACE_LIBRARIES WebKitLegacy)
 if (NOT USE_HEADER_MAPS)
     set(WebKitLegacy_INTERFACE_INCLUDE_DIRECTORIES ${WebKitLegacy_FRAMEWORK_HEADERS_DIR})

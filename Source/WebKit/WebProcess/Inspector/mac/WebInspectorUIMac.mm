@@ -26,7 +26,7 @@
 #import "config.h"
 #import "WebInspectorUI.h"
 
-#import "WKInspectorViewController.h"
+#import "WebInspectorResourceURL.h"
 
 #if PLATFORM(MAC)
 
@@ -58,7 +58,7 @@ bool WebInspectorUI::canPickColorFromScreen()
 
 String WebInspectorUI::localizedStringsURL() const
 {
-    return [WKInspectorViewController URLForInspectorResource:@"localizedStrings.js"].absoluteString;
+    return [inspectorResourceURL(@"localizedStrings.js") absoluteString];
 }
 
 void WebInspectorUI::didEstablishConnection()

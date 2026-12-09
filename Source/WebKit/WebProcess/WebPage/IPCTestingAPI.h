@@ -27,10 +27,20 @@
 
 #if ENABLE(IPC_TESTING_API)
 
+#include <JavaScriptCore/JSBase.h>
+#include <wtf/Forward.h>
+
+namespace IPC {
+
+class Semaphore;
+
+}
+
 namespace WebCore {
 
 class DOMWrapperWorld;
 class LocalFrame;
+class SharedMemory;
 
 };
 
@@ -42,6 +52,11 @@ class WebPage;
 namespace IPCTestingAPI {
 
 void inject(WebPage&, WebFrame&, WebCore::DOMWrapperWorld&);
+
+// JS wrappers for decoded message arguments, used by the jsValueForDecodedArgumentValue specializations in
+// IPCTestingAPIDecoding.cpp.
+JSObjectRef createJSWrapperForSemaphore(JSContextRef, IPC::Semaphore&&);
+JSObjectRef createJSWrapperForSharedMemory(JSContextRef, Ref<WebCore::SharedMemory>&&);
 
 }
 

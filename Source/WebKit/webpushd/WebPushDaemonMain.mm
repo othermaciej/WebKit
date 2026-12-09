@@ -36,6 +36,7 @@
 #import "LogInitialization.h"
 #import "Logging.h"
 #import "WebPushDaemon.h"
+#import "WebKitFrameworkBundle.h"
 #import <Foundation/Foundation.h>
 #import <WebCore/LogInitialization.h>
 #import <WebCore/SQLiteFileSystem.h>
@@ -107,7 +108,7 @@ static void applySandbox()
     static ASCIILiteral profileName = "/com.apple.WebKit.webpushd.mac.sb"_s;
     static ASCIILiteral userDirectorySuffix = "com.apple.webkit.webpushd"_s;
 #endif
-    NSBundle *bundle = [NSBundle bundleForClass:NSClassFromString(@"WKWebView")];
+    RetainPtr bundle = webKitFrameworkBundle();
     auto profilePath = makeString(String([bundle resourcePath]), profileName);
     if (FileSystem::fileExists(profilePath)) {
         AuxiliaryProcess::applySandboxProfileForDaemon(profilePath, userDirectorySuffix);

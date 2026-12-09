@@ -29,6 +29,7 @@
 #if ENABLE(TEXT_EXTRACTION_FILTER)
 
 #import "Logging.h"
+#import "WebKitFrameworkBundle.h"
 #import <CoreML/CoreML.h>
 #import <NaturalLanguage/NaturalLanguage.h>
 #import <wtf/ApproximateTime.h>
@@ -71,7 +72,7 @@ void TextExtractionFilter::initializeModelIfNeeded()
 
     m_failedInitialization = true;
 
-    RetainPtr compiledModelURL = [[NSBundle bundleWithIdentifier:@"com.apple.WebKit"] URLForResource:@"TextExtractionFilter" withExtension:@"mlmodelc"];
+    RetainPtr compiledModelURL = [webKitFrameworkBundle() URLForResource:@"TextExtractionFilter" withExtension:@"mlmodelc"];
     if (!compiledModelURL) {
         RELEASE_LOG_ERROR(TextExtraction, "Classifier failed to load: missing resource");
         return;

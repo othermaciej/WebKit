@@ -36,6 +36,11 @@ endif ()
 if (USE_APPLE_INTERNAL_SDK)
     list(APPEND WebKitTestRunner_FRAMEWORKS WebKitAdditions)
 endif ()
+# Process split: the test runner may link any process's binaries (see Tools/CMakeLists.txt). This is not added to
+# TestRunnerInjectedBundle, which links the bundle binaries instead (PlatformCocoa.cmake).
+if (ENABLE_PROCESS_SPLIT)
+    list(APPEND WebKitTestRunner_LIBRARIES ${PROCESS_SPLIT_TOOLS_ALL_LIBRARIES})
+endif ()
 
 if (COMPILER_IS_GCC_OR_CLANG)
     if (HAVE_STD_EXPERIMENTAL_FILESYSTEM)

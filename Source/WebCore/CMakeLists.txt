@@ -2959,6 +2959,24 @@ WEBKIT_FRAMEWORK_DECLARE(WebCore)
 if (ENABLE_WEBCORE_TEST_SUPPORT)
     WEBKIT_LIBRARY_DECLARE(WebCoreTestSupport)
 endif ()
+
+if (ENABLE_PROCESS_SPLIT)
+    # Process split prototype (see Source/cmake/WebKitProcessSplit.cmake): WebCore's code is linked into the shared
+    # binary WebCore plus WebCore_UI, WebCore_WebContent, WebCore_Network, WebCore_GPU and WebCore_Legacy.
+    # Every binary links objects compiled by OBJECT libraries that reuse WebCore's precompiled headers, so the
+    # headers must not generate code (USE_PCH_CODEGEN), and the source lists must hold individual files.
+    if (ENABLE_UNIFIED_BUILDS)
+        message(FATAL_ERROR "ENABLE_PROCESS_SPLIT requires ENABLE_UNIFIED_BUILDS=OFF")
+    endif ()
+    if (USE_PCH_CODEGEN)
+        message(FATAL_ERROR "ENABLE_PROCESS_SPLIT requires USE_PCH_CODEGEN=OFF")
+    endif ()
+    set(WebCore_PROCESS_SPLIT_BINARIES WebCore_UI WebCore_WebContent WebCore_Network WebCore_GPU WebCore_Legacy)
+    list(APPEND WebCore_PRIVATE_DEFINITIONS WEBKIT_PROCESS_SPLIT)
+    # Symbols used across the new image boundaries have no export annotations, so export everything.
+    # The subtargets inherit WebCore's compile options.
+    target_compile_options(WebCore PRIVATE "$<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fvisibility=default>")
+endif ()
 WEBKIT_INCLUDE_CONFIG_FILES_IF_EXISTS()
 WEBKIT_ADD_TARGET_UNSAFE_BUFFER_WARNINGS(WebCore)
 if (ENABLE_WEBCORE_TEST_SUPPORT)
@@ -3338,34 +3356,166 @@ list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/Namespace.cpp)
 
 WEBKIT_COMPUTE_SOURCES(WebCore)
 
-WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX(WebCore WebCoreJSBindings
-    PREFIX WebCoreJSBindingsPrefix.h
-    PREFIX_LANGUAGES CXX
-    DIRS JSBindings bindings)
+# All of WebCore's sources (in every binary), for WebCoreGeneratedSources.
+set(_WebCore_all_sources ${WebCore_SOURCES})
+
+if (ENABLE_PROCESS_SPLIT)
+    if (WebCore_ARC_SOURCES OR WebCore_C_SOURCES)
+        message(FATAL_ERROR "ENABLE_PROCESS_SPLIT: WebCore_ARC_SOURCES / WebCore_C_SOURCES are not partitioned")
+    endif ()
+    # Keeps the sources of the shared binary in WebCore_SOURCES; the others go to PROCESS_SPLIT_<binary>_SOURCES.
+    PROCESS_SPLIT_PARTITION(WebCore WebCore WebCore_SOURCES SOURCES)
+endif ()
+
+# The per-directory OBJECT subtargets, each with its own prefix header. A source goes to the first group whose
+# languages and directories match. The split binaries group their sources the same way (see
+# WEBCORE_PROCESS_SPLIT_DEFINE_OBJECTS), so every file compiles with the same precompiled header in both modes.
+set(WebCore_SUBTARGET_GROUPS JSBindings Style DOMAndRendering Inspector AVFoundation)
+set(WebCore_SUBTARGET_JSBindings_PREFIX WebCoreJSBindingsPrefix.h)
+set(WebCore_SUBTARGET_JSBindings_LANGUAGES CXX)
+set(WebCore_SUBTARGET_JSBindings_DIRS JSBindings bindings)
+set(WebCore_SUBTARGET_JSBindings_CHAIN_PARENT WebCore)
 # WebCoreStyle takes precedence but only has a C++ prefix header. So, when a
 # folder appears in both WebCoreStyle and WebCoreDOMAndRendering, WebCoreStyle
 # claims its .cpp files and WebCoreDOMAndRendering claims its .mm files.
-WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX(WebCore WebCoreStyle
-    PREFIX WebCoreStylePrefix.h
-    PREFIX_LANGUAGES CXX
-    DIRS css cssjit layout rendering style
-    CHAIN_PARENT WebCoreDOMAndRendering)
-WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX(WebCore WebCoreDOMAndRendering
-    PREFIX WebCoreDOMAndRenderingPrefix.h
-    PREFIX_LANGUAGES CXX OBJCXX
-    DIRS accessibility animation css cssjit dom domjit editing history html
-         layout loader page plugins rendering storage style svg workers
-         worklets xml)
-WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX(WebCore WebCoreInspector
-    PREFIX WebCoreInspectorPrefix.h
-    PREFIX_LANGUAGES CXX
-    DIRS inspector)
-WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX(WebCore WebCoreAVFoundation
-    PREFIX WebCoreAVFoundationPrefix.h
-    PREFIX_LANGUAGES OBJCXX
-    DIRS avfoundation)
+set(WebCore_SUBTARGET_Style_PREFIX WebCoreStylePrefix.h)
+set(WebCore_SUBTARGET_Style_LANGUAGES CXX)
+set(WebCore_SUBTARGET_Style_DIRS css cssjit layout rendering style)
+set(WebCore_SUBTARGET_Style_CHAIN_PARENT WebCoreDOMAndRendering)
+set(WebCore_SUBTARGET_DOMAndRendering_PREFIX WebCoreDOMAndRenderingPrefix.h)
+set(WebCore_SUBTARGET_DOMAndRendering_LANGUAGES CXX OBJCXX)
+set(WebCore_SUBTARGET_DOMAndRendering_DIRS
+    accessibility animation css cssjit dom domjit editing history html
+    layout loader page plugins rendering storage style svg workers
+    worklets xml)
+set(WebCore_SUBTARGET_DOMAndRendering_CHAIN_PARENT WebCore)
+set(WebCore_SUBTARGET_Inspector_PREFIX WebCoreInspectorPrefix.h)
+set(WebCore_SUBTARGET_Inspector_LANGUAGES CXX)
+set(WebCore_SUBTARGET_Inspector_DIRS inspector)
+set(WebCore_SUBTARGET_Inspector_CHAIN_PARENT WebCore)
+set(WebCore_SUBTARGET_AVFoundation_PREFIX WebCoreAVFoundationPrefix.h)
+set(WebCore_SUBTARGET_AVFoundation_LANGUAGES OBJCXX)
+set(WebCore_SUBTARGET_AVFoundation_DIRS avfoundation)
+set(WebCore_SUBTARGET_AVFoundation_CHAIN_PARENT WebCore)
+
+foreach (_group IN LISTS WebCore_SUBTARGET_GROUPS)
+    WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX(WebCore WebCore${_group}
+        PREFIX ${WebCore_SUBTARGET_${_group}_PREFIX}
+        PREFIX_LANGUAGES ${WebCore_SUBTARGET_${_group}_LANGUAGES}
+        DIRS ${WebCore_SUBTARGET_${_group}_DIRS}
+        CHAIN_PARENT ${WebCore_SUBTARGET_${_group}_CHAIN_PARENT})
+endforeach ()
 
 WEBKIT_ADD_PREFIX_HEADER(WebCore WebCorePrefix.h PREFIX_LANGUAGES CXX OBJCXX)
+
+if (ENABLE_PROCESS_SPLIT)
+    # Links the objects of the OBJECT library _objects into _target through a response file, like
+    # WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX.
+    function(WEBCORE_PROCESS_SPLIT_LINK_OBJECTS _target _objects)
+        set(_objs "$<FILTER:$<TARGET_OBJECTS:${_objects}>,EXCLUDE,\\.(g|p)ch$>")
+        set(_rsp "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/${_objects}.dir/$<CONFIG>/objects.rsp")
+        file(GENERATE OUTPUT "${_rsp}" CONTENT "$<JOIN:${_objs},\n>")
+        target_link_options(${_target} PRIVATE "@${_rsp}")
+        set_property(TARGET ${_target} APPEND PROPERTY LINK_DEPENDS "${_objs};${_rsp}")
+    endfunction()
+
+    # Compiles the sources of split binary _binary (PROCESS_SPLIT_<binary>_SOURCES plus ARGN) in OBJECT libraries
+    # <binary>_<group>, grouped like WebCore's own subtargets so they can reuse their precompiled headers, and
+    # <binary>_Objects for the rest (with WebCorePrefix.h). Sets _out to the list of OBJECT libraries.
+    function(WEBCORE_PROCESS_SPLIT_DEFINE_OBJECTS _binary _out)
+        string(MAKE_C_IDENTIFIER "${_binary}" _name)
+        if (NOT _name MATCHES "^WebCore")
+            # Daemon executables, e.g. exe:webpushd -> WebCore_exe_webpushd_Objects.
+            set(_name "WebCore_${_name}")
+        endif ()
+        set(_sources ${PROCESS_SPLIT_${_binary}_SOURCES} ${ARGN})
+        set(_targets)
+        foreach (_group IN LISTS WebCore_SUBTARGET_GROUPS)
+            set(_langs ${WebCore_SUBTARGET_${_group}_LANGUAGES})
+            set(_prefix ${WebCore_SUBTARGET_${_group}_PREFIX})
+            set(_chain ${WebCore_SUBTARGET_${_group}_CHAIN_PARENT})
+            set(_exts)
+            foreach (_lang IN LISTS _langs)
+                _WEBKIT_PCH_PATHS_FOR_LANGUAGE(${_lang} _src_ext _stub_ext _pch_stem)
+                list(APPEND _exts ${_src_ext})
+            endforeach ()
+            string(JOIN "|" _exts ${_exts})
+            string(JOIN "|" _dirs ${WebCore_SUBTARGET_${_group}_DIRS})
+            set(_group_sources ${_sources})
+            list(FILTER _group_sources INCLUDE REGEX "\\.(${_exts})$")
+            list(FILTER _group_sources INCLUDE REGEX "(^|[-/])(${_dirs})[-/]")
+            if (NOT _group_sources)
+                continue ()
+            endif ()
+            list(REMOVE_ITEM _sources ${_group_sources})
+            set(_target ${_name}_${_group})
+            WEBKIT_DEFINE_SUBTARGET(${_target} WebCore ${_group_sources})
+            if (TARGET WebCore${_group})
+                WEBKIT_REUSE_PREFIX_HEADER(${_target} WebCore${_group} ${_prefix} PREFIX_LANGUAGES ${_langs})
+            elseif (TARGET ${_chain})
+                WEBKIT_ADD_PREFIX_HEADER_WITH_PARENT(${_target} ${_chain} ${_prefix} "" ${_langs})
+            else ()
+                WEBKIT_ADD_PREFIX_HEADER(${_target} ${_prefix} PREFIX_NO_CODEGEN PREFIX_LANGUAGES ${_langs})
+            endif ()
+            list(APPEND _targets ${_target})
+        endforeach ()
+        if (_sources)
+            set(_target ${_name}_Objects)
+            WEBKIT_DEFINE_SUBTARGET(${_target} WebCore ${_sources})
+            WEBKIT_REUSE_PREFIX_HEADER(${_target} WebCoreObjects WebCorePrefix.h PREFIX_LANGUAGES CXX OBJCXX)
+            list(APPEND _targets ${_target})
+        endif ()
+        set(${_out} ${_targets} PARENT_SCOPE)
+    endfunction()
+
+    # The shared binary's remaining sources also compile in an OBJECT library, so that every WebCore object comes
+    # from an OBJECT library (PROCESS_SPLIT_REGISTER_OBJECTS), and the WebCore target only keeps its precompiled
+    # header (the base of the subtargets' chained headers) and Swift. WebCoreObjects has its own WebCorePrefix.h
+    # precompiled header, which the split binaries' <binary>_Objects reuse: reusing WebCore's would make them
+    # depend on the WebCore target, which in turn must wait for every split object (PROCESS_SPLIT_FINALIZE).
+    set(WebCore_PROCESS_SPLIT_OBJECT_TARGETS)
+    foreach (_group IN LISTS WebCore_SUBTARGET_GROUPS)
+        if (TARGET WebCore${_group})
+            list(APPEND WebCore_PROCESS_SPLIT_OBJECT_TARGETS WebCore${_group})
+        endif ()
+    endforeach ()
+    WEBKIT_DEFINE_SUBTARGET(WebCoreObjects WebCore ${WebCore_SOURCES})
+    WEBKIT_ADD_PREFIX_HEADER(WebCoreObjects WebCorePrefix.h PREFIX_NO_CODEGEN PREFIX_LANGUAGES CXX OBJCXX)
+    WEBCORE_PROCESS_SPLIT_LINK_OBJECTS(WebCore WebCoreObjects)
+    list(APPEND WebCore_PROCESS_SPLIT_OBJECT_TARGETS WebCoreObjects)
+    set(WebCore_SOURCES)
+
+    # Each split binary registers the __jsc_ops section of its own image (see WebCoreJITOperations.h).
+    foreach (_binary IN LISTS WebCore_PROCESS_SPLIT_BINARIES)
+        set(_jit_operations_source "${WebCore_DERIVED_SOURCES_DIR}/ProcessSplit/${_binary}JITOperations.cpp")
+        file(CONFIGURE OUTPUT "${_jit_operations_source}" CONTENT
+"// Generated by WebCore/CMakeLists.txt (ENABLE_PROCESS_SPLIT).
+#include \"config.h\"
+#include \"WebCoreJITOperations.h\"
+
+WEBCORE_DEFINE_PROCESS_SPLIT_IMAGE_JIT_OPERATIONS(${_binary})
+")
+        WEBCORE_PROCESS_SPLIT_DEFINE_OBJECTS(${_binary} WebCore_${_binary}_PROCESS_SPLIT_OBJECT_TARGETS "${_jit_operations_source}")
+    endforeach ()
+    unset(_jit_operations_source)
+
+    # WebCore code that only a daemon executable uses is compiled into the executable. The WebKit side adds these
+    # OBJECT libraries (global property WEBCORE_PROCESS_SPLIT_OBJECT_TARGETS_<binary>, e.g. ..._exe:webpushd) to
+    # the executable and to its PROCESS_SPLIT_REGISTER_OBJECTS call.
+    foreach (_binary IN LISTS PROCESS_SPLIT_WebCore_BINARIES)
+        if (NOT _binary MATCHES "^exe:")
+            if (NOT _binary IN_LIST WebCore_PROCESS_SPLIT_BINARIES)
+                message(FATAL_ERROR "ENABLE_PROCESS_SPLIT: unknown WebCore binary ${_binary} in the assignment")
+            endif ()
+            continue ()
+        endif ()
+        WEBCORE_PROCESS_SPLIT_DEFINE_OBJECTS(${_binary} _daemon_object_targets)
+        get_property(_pal_objects GLOBAL PROPERTY WEBCORE_PROCESS_SPLIT_PAL_OBJECTS_${_binary})
+        set_property(GLOBAL APPEND PROPERTY WEBCORE_PROCESS_SPLIT_OBJECT_TARGETS_${_binary} ${_daemon_object_targets} ${_pal_objects})
+    endforeach ()
+    unset(_daemon_object_targets)
+    unset(_pal_objects)
+endif ()
 
 list(APPEND WebCore_PRIVATE_FRAMEWORK_HEADERS
     ${WebCore_DERIVED_SOURCES_DIR}/DocumentSyncData.serialization.in
@@ -3424,6 +3574,15 @@ if (SWIFT_REQUIRED AND APPLE)
 
     # C++ sources that include WebCoreSwift-Generated.h.
     set(WebCore_SWIFT_INTEROP_SOURCES SwiftStubInterop.cpp)
+    if (ENABLE_PROCESS_SPLIT)
+        # WebCore's Swift module stays in WebCore, and so must the C++ that includes its generated header.
+        PROCESS_SPLIT_PARTITION(WebCore WebCore WebCore_SWIFT_INTEROP_SOURCES SWIFT_INTEROP_SOURCES)
+        foreach (_binary IN LISTS PROCESS_SPLIT_WebCore_BINARIES)
+            if (PROCESS_SPLIT_${_binary}_SWIFT_INTEROP_SOURCES)
+                message(FATAL_ERROR "ENABLE_PROCESS_SPLIT: WebCore Swift interop sources must stay in WebCore: ${PROCESS_SPLIT_${_binary}_SWIFT_INTEROP_SOURCES}")
+            endif ()
+        endforeach ()
+    endif ()
 
     WEBKIT_SETUP_SWIFT_AND_GENERATE_SWIFT_CPP_INTEROP_HEADER(WebCore WebCore
         "${WebCore_PRIVATE_HEADERS_DIR}"
@@ -3432,9 +3591,14 @@ endif ()
 
 WEBKIT_FRAMEWORK(WebCore)
 
-if (DEFINED WebCore_SWIFT_INTEROP_SOURCES)
+if (WebCore_SWIFT_INTEROP_SOURCES)
     WEBKIT_DEFINE_SUBTARGET(WebCore_SwiftInterop WebCore ${WebCore_SWIFT_INTEROP_SOURCES})
-    WEBKIT_REUSE_PREFIX_HEADER(WebCore_SwiftInterop WebCore WebCorePrefix.h PREFIX_LANGUAGES CXX OBJCXX)
+    if (ENABLE_PROCESS_SPLIT)
+        # Not WebCore's: see WebCoreObjects.
+        WEBKIT_REUSE_PREFIX_HEADER(WebCore_SwiftInterop WebCoreObjects WebCorePrefix.h PREFIX_LANGUAGES CXX OBJCXX)
+    else ()
+        WEBKIT_REUSE_PREFIX_HEADER(WebCore_SwiftInterop WebCore WebCorePrefix.h PREFIX_LANGUAGES CXX OBJCXX)
+    endif ()
     target_compile_definitions(WebCore_SwiftInterop PRIVATE WEBCORE_COMPILING_SWIFT_INTEROP_SUBTARGET)
 
     set(_interop_objs "$<FILTER:$<TARGET_OBJECTS:WebCore_SwiftInterop>,EXCLUDE,\\.(g|p)ch$>")
@@ -3442,6 +3606,20 @@ if (DEFINED WebCore_SWIFT_INTEROP_SOURCES)
     file(GENERATE OUTPUT "${_interop_rsp}" CONTENT "$<JOIN:${_interop_objs},\n>")
     target_link_options(WebCore PRIVATE "@${_interop_rsp}")
     set_property(TARGET WebCore APPEND PROPERTY LINK_DEPENDS "${_interop_objs};${_interop_rsp}")
+    if (ENABLE_PROCESS_SPLIT)
+        list(APPEND WebCore_PROCESS_SPLIT_OBJECT_TARGETS WebCore_SwiftInterop)
+    endif ()
+endif ()
+
+if (ENABLE_PROCESS_SPLIT)
+    get_property(_pal_objects GLOBAL PROPERTY WEBCORE_PROCESS_SPLIT_PAL_OBJECTS_WebCore)
+    PROCESS_SPLIT_REGISTER_OBJECTS(WebCore ${WebCore_PROCESS_SPLIT_OBJECT_TARGETS} ${_pal_objects})
+    PROCESS_SPLIT_ADD_WEAK_IMPORTS(WebCore BINARY WebCore DEPENDS)
+    # The GPU process loads WebCore but not the JavaScript engine: WebCore links JavaScriptCore_Shared only.
+    PROCESS_SPLIT_DONT_LINK_JAVASCRIPTCORE(WebCore)
+    # Defines the frameworks WebCore_UI, ... (PlatformCocoa.cmake).
+    WEBCORE_DEFINE_PROCESS_SPLIT_FRAMEWORKS()
+    unset(_pal_objects)
 endif ()
 
 if (USE_APPLE_INTERNAL_SDK)
@@ -3450,7 +3628,7 @@ endif ()
 
 # Specify dependencies explicitly so we can generate derived sources before our
 # upstream targets finish linking.
-set(_WebCore_generated_sources ${WebCore_SOURCES})
+set(_WebCore_generated_sources ${_WebCore_all_sources})
 string(REPLACE "." "\\." _WebCore_derived_re "${WebCore_DERIVED_SOURCES_DIR}")
 list(FILTER _WebCore_generated_sources INCLUDE REGEX "^${_WebCore_derived_re}/")
 add_custom_target(WebCoreGeneratedSources DEPENDS
@@ -3461,6 +3639,7 @@ add_custom_target(WebCoreGeneratedSources DEPENDS
 )
 unset(_WebCore_generated_sources)
 unset(_WebCore_derived_re)
+unset(_WebCore_all_sources)
 add_dependencies(WebCoreGeneratedSources JavaScriptCoreSharedScripts WTF_CopyPreferences)
 add_dependencies(WebCore WebCoreGeneratedSources)
 
@@ -3490,8 +3669,13 @@ if (APPLE)
     # whichever linker driver is used (clang or swiftc).
     target_link_options(WebCore PRIVATE
         "LINKER:-sub_library,libobjc"
-        "LINKER:-umbrella,WebKit"
         "LINKER:-weak-lxslt"
+    )
+    # With ENABLE_PROCESS_SPLIT, WebCore is linked by the new WebKit_* and WebCore_* frameworks too; rather than
+    # making them all umbrella siblings or allowable clients, the split build drops the client restriction.
+    if (NOT ENABLE_PROCESS_SPLIT)
+    target_link_options(WebCore PRIVATE
+        "LINKER:-umbrella,WebKit"
         "LINKER:-allowable_client,WebCoreTestSupport"
         "LINKER:-allowable_client,WebKit2"
         "LINKER:-allowable_client,WebKitLegacy"
@@ -3506,6 +3690,7 @@ if (APPLE)
         "LINKER:-allowable_client,TestWebKitAPIPlugIn"
         "LINKER:-allowable_client,TestWebKitLegacy"
     )
+    endif ()
 endif ()
 
 # The -ftree-sra optimization (implicit with -O2) causes crashes when

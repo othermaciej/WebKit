@@ -1,0 +1,18 @@
+# Manual corrections applied on top of the generated <Framework>.tsv files (later lines win).
+# <normalized source path>\t<binary>\t# reason
+# WebCoreBundleFinder: [NSBundle bundleForClass:] must find WebCore.framework (Resources, localized strings).
+SRC/Source/WebCore/platform/cocoa/PlatformResourceCocoa.mm	WebCore
+SRC/Source/WebKit/Shared/Cocoa/WebKitFrameworkBundle.mm	WebKit_Shared	# new helper: finds WebKit.framework in non-UI processes (sandbox profiles, resources)
+# WebCoreJITOperations.cpp registers WebCore's own __jsc_ops section and calls the other WebCore images' registration.
+SRC/Source/WebCore/bindings/js/WebCoreJITOperations.cpp	WebCore
+# SwiftStubInterop.cpp includes WebCore's generated Swift interop header, so it must be in the binary with WebCore's Swift module (it only checks that the header compiles; nothing references it).
+SRC/Source/WebCore/SwiftStubInterop.cpp	WebCore
+SRC/Source/WebKit/UIProcess/API/Cocoa/LegacyBundleForClass.mm	WebKit	# ObjC categories on WebKitLegacy classes (+bundleForClass): attached at load, no symbol references, so UI-process API behavior
+SRC/Source/WebKit/UIProcess/WebPageProxy.cpp	WebKit	# Swift C++ interop caller (WebBackForwardList.swift). Swift stays in WebKit and its internal symbols are hidden, so callers in another image get NULL even in the UI process
+BUILD/WebKit/DerivedSources/UIProcess/WebBackForwardListMessageReceiver.cpp	WebKit	# Swift C++ interop caller (dispatches to WebBackForwardList.swift), see WebPageProxy.cpp
+SRC/Source/WebCore/PAL/pal/cocoa/LinkPresentationSoftLink.mm	WebCore	# DragControllerCocoa.mm (WebContent) loads LinkPresentation for the NSURL category it messages
+SRC/Source/WebCore/PAL/pal/cocoa/VisionKitCoreSoftLink.mm	WebCore	# TextRecognitionResultCocoa.mm (WebCore) calls VisionKitCore from WebContent (image overlays, internals.installImageOverlay)
+SRC/Source/WebCore/dom/SecurityContext.cpp	WebCore	# Network parses CSP sandbox directives (SecurityContext::parseSandboxPolicy) for workers
+BUILD/WebKit/DerivedSources/ProcessSplit/WebBackForwardListMessageReceiverIPCTesting.cpp	WebKit_Shared	# IPC testing decoders for WebBackForwardList messages, needed outside the UI process
+SRC/Source/WebCore/html/URLDecomposition.cpp	WebCore	# URLPatternCanonical.cpp (WebCore) calls URLDecomposition::parsePort in the Network process (service worker static routes)
+SRC/Source/JavaScriptCore/runtime/InitializeWithoutJavaScript.cpp	JavaScriptCore_Shared	# JSC::initializeWithoutJavaScript() (new): the GPU process calls it instead of JSC::initialize()

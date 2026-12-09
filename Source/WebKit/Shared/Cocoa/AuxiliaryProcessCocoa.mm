@@ -31,7 +31,7 @@
 #import "SharedBufferReference.h"
 #import "WKCrashReporter.h"
 #import "WKProcessExtension.h"
-#import "WKWebView.h"
+#import "WebKitFrameworkBundle.h"
 #import "XPCServiceEntryPoint.h"
 #import <WebCore/FloatingPointEnvironment.h>
 #import <algorithm>
@@ -57,6 +57,12 @@
 #import <wtf/cocoa/TypeCastsCocoa.h>
 #import <wtf/darwin/DispatchExtras.h>
 #import <wtf/text/MakeString.h>
+
+#if defined(WEBKIT_PROCESS_SPLIT) && WEBKIT_PROCESS_SPLIT
+#import <dlfcn.h>
+#import <mach-o/dyld.h>
+#import <wtf/NeverDestroyed.h>
+#endif
 
 #if ENABLE(CFPREFS_DIRECT_MODE)
 #import "AccessibilitySupportSPI.h"
@@ -90,6 +96,59 @@
 #import <pal/cf/AudioToolboxSoftLink.h>
 
 namespace WebKit {
+
+#if defined(WEBKIT_PROCESS_SPLIT) && WEBKIT_PROCESS_SPLIT
+// Process split prototype: report every WebKit framework that a process loads although it belongs to another process
+// (WebKit (UI), WebKitLegacy, another process's WebKit_* or WebCore_*, and in the GPU process the JavaScript engine,
+// JavaScriptCore), whether from the build or from the OS. System frameworks that link WebKit.framework (DataDetectors,
+// Lookup, ...) load WebKit (UI) and its re-exports this way.
+static String& processSplitProcessKind()
+{
+    static NeverDestroyed<String> kind;
+    return kind.get();
+}
+
+static bool isAllowedInProcessSplitProcess(StringView kind, StringView name)
+{
+    if (name == "WebKit_Shared"_s || name == "JavaScriptCore_Shared"_s)
+        return true;
+    if (name == "JavaScriptCore"_s)
+        return !kind.startsWith("com.apple.WebKit.GPU"_s);
+    if (kind.startsWith("com.apple.WebKit.WebContent"_s))
+        return name == "WebKit_WebContent"_s || name == "WebKit_InjectedBundle"_s || name == "WebCore_WebContent"_s;
+    if (kind.startsWith("com.apple.WebKit.GPU"_s))
+        return name == "WebKit_GPU"_s || name == "WebCore_GPU"_s;
+    if (kind.startsWith("com.apple.WebKit.Networking"_s))
+        return name == "WebKit_Network"_s || name == "WebCore_Network"_s;
+    return true; // Not a process the split restricts.
+}
+
+static void processSplitImageAdded(const struct mach_header* header, intptr_t)
+{
+    Dl_info info { };
+    if (!dladdr(header, &info) || !info.dli_fname)
+        return;
+    String path = String::fromUTF8(info.dli_fname);
+    size_t slash = path.reverseFind('/');
+    String name = slash == notFound ? path : path.substring(slash + 1);
+    if (!(name == "WebKit"_s || name == "WebKitLegacy"_s || name.startsWith("WebKit_"_s) || name.startsWith("WebCore_"_s)
+        || name == "JavaScriptCore"_s))
+        return;
+    if (!path.contains(makeString('/', name, ".framework/"_s)))
+        return;
+    if (isAllowedInProcessSplitProcess(processSplitProcessKind(), name))
+        return;
+    WTFLogAlways("PROCESS SPLIT VIOLATION: %s loaded %s", makeUTF8CString(processSplitProcessKind()).legacyCStringPointer(), makeUTF8CString(path).legacyCStringPointer());
+}
+
+static void startProcessSplitLoadMonitor()
+{
+    processSplitProcessKind() = [[NSBundle mainBundle] bundleIdentifier];
+    if (isAllowedInProcessSplitProcess(processSplitProcessKind(), "WebKit"_s))
+        return;
+    _dyld_register_func_for_add_image(processSplitImageAdded);
+}
+#endif // defined(WEBKIT_PROCESS_SPLIT) && WEBKIT_PROCESS_SPLIT
 
 #if ENABLE(LOGD_BLOCKING_IN_WEBCONTENT)
 static bool shouldIgnoreLogMessage(std::span<const char> logChannel)
@@ -232,6 +291,10 @@ static void disableDowngradeToLayoutManager()
 
 void AuxiliaryProcess::platformInitialize(const AuxiliaryProcessInitializationParameters& parameters)
 {
+#if defined(WEBKIT_PROCESS_SPLIT) && WEBKIT_PROCESS_SPLIT
+    startProcessSplitLoadMonitor();
+#endif
+
 #if PLATFORM(MAC) || PLATFORM(MACCATALYST)
     initializeTimerCoalescingPolicy();
 #endif
@@ -473,11 +536,12 @@ void AuxiliaryProcess::consumeAudioComponentRegistrations(const IPC::SharedBuffe
 bool AuxiliaryProcess::isSystemWebKit()
 {
     static bool isSystemWebKit = []() -> bool {
-        auto imagePath = class_getImageName([WKWebView class]);
-        if (!imagePath)
+        // Use WebKit.framework's bundle path rather than the image of the WKWebView class: that class is not
+        // loaded in auxiliary processes when the frameworks are split per process (ENABLE_PROCESS_SPLIT).
+        RetainPtr<NSString> path = [webKitFrameworkBundle() bundlePath];
+        if (!path)
             return false;
 
-        RetainPtr path = adoptNS([[NSString alloc] initWithUTF8String:imagePath]);
 #if HAVE(READ_ONLY_SYSTEM_VOLUME)
         if ([path hasPrefix:@"/Library/Apple/System/"])
             return true;

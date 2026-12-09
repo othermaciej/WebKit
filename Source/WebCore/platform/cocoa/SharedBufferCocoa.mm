@@ -50,7 +50,11 @@
 + (void)initialize
 {
 #if !USE(WEB_THREAD)
+#if defined(WEBKIT_PROCESS_SPLIT)
+    WebCore::initializeJavaScriptCoreForProcess();
+#else
     JSC::initialize();
+#endif
     WTF::initializeMainThread();
     WebCore::populateJITOperations();
 #endif // !USE(WEB_THREAD)

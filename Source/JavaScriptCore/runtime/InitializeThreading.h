@@ -37,6 +37,11 @@ namespace JSC {
 JS_EXPORT_PRIVATE void initialize();
 JS_EXPORT_PRIVATE void initializeWithOptionsCustomization(NOESCAPE const ScopedLambda<void()>& optionsCustomizationCallback);
 
+// For a process that never runs JavaScript but uses JSC's data types (ArrayBuffer, DataView) and Yarr regular
+// expressions: initializes only the state those use (WTF, Options). Unlike initialize(), it doesn't need the JavaScript
+// engine, so it works in a process that only loads JavaScriptCore_Shared (process split prototype).
+JS_EXPORT_PRIVATE void initializeWithoutJavaScript();
+
 ALWAYS_INLINE void initialize(NOESCAPE const Invocable<void()> auto& optionsCustomizationCallback)
 {
     SUPPRESS_FORWARD_DECL_ARG initializeWithOptionsCustomization(optionsCustomizationCallback);

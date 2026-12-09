@@ -103,11 +103,18 @@ protected:
 template<typename DerivedType, typename BackingDataType>
 class ListDataController : public ListDataControllerBase {
 public:
+#if defined(WEBKIT_PROCESS_SPLIT) && WEBKIT_PROCESS_SPLIT
+    // Process split: defined (and explicitly instantiated) in WebPrivacyHelpers.mm. As an inline function its static
+    // would be duplicated in every binary that calls it (-fvisibility-inlines-hidden), so WebKit (UI) and
+    // WebKit_Shared would each have their own controller.
+    static DerivedType& sharedSingleton();
+#else
     static DerivedType& sharedSingleton()
     {
         static MainRunLoopNeverDestroyed<DerivedType> sharedInstance;
         return sharedInstance.get();
     }
+#endif
 
     void setCachedListDataForTesting(BackingDataType&& data)
     {

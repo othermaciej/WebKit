@@ -165,8 +165,18 @@ list(APPEND TestRunnerInjectedBundle_LIBRARIES
     ${FOUNDATION_LIBRARY}
     JavaScriptCore
     WebCoreTestSupport
-    WebKit
 )
+if (ENABLE_PROCESS_SPLIT)
+    # The bundle runs in the WebContent process: link the bundle SPI binary and the WebCore binaries instead of
+    # WebKit (UI). It still compiles against WebKit's headers, so keep WebKit's compile usage requirements.
+    list(APPEND TestRunnerInjectedBundle_LIBRARIES
+        ${PROCESS_SPLIT_TOOLS_BUNDLE_LIBRARIES}
+        $<COMPILE_ONLY:WebKit>
+    )
+    list(APPEND TestRunnerInjectedBundle_DEPENDENCIES WebKit)
+else ()
+    list(APPEND TestRunnerInjectedBundle_LIBRARIES WebKit)
+endif ()
 
 list(APPEND TestRunnerInjectedBundle_PRIVATE_LIBRARIES
     "-framework Carbon"

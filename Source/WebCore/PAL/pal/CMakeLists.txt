@@ -89,6 +89,30 @@ WEBKIT_COMPUTE_SOURCES(PAL)
 
 if (DEFINED PAL_SWIFT_INTEROP_SOURCES)
     list(REMOVE_ITEM PAL_SOURCES ${PAL_SWIFT_INTEROP_SOURCES})
+endif ()
+
+if (ENABLE_PROCESS_SPLIT)
+    # PAL's assignments are in WebCore.tsv (PAL objects go into the WebCore binaries). Each PAL object must end up in
+    # exactly one binary, so that PAL's state (soft-link caches, ...) stays a singleton per process: libPAL.a keeps
+    # only the objects assigned to WebCore (which force-loads it), and the objects of every other binary B are
+    # compiled in the OBJECT library PAL_<B>, which WebCore/CMakeLists.txt links into B.
+    if (PAL_ARC_SOURCES OR PAL_C_SOURCES)
+        message(FATAL_ERROR "ENABLE_PROCESS_SPLIT: PAL_ARC_SOURCES / PAL_C_SOURCES are not partitioned")
+    endif ()
+    PROCESS_SPLIT_PARTITION(WebCore WebCore PAL_SOURCES PAL_SOURCES)
+    if (DEFINED PAL_SWIFT_INTEROP_SOURCES)
+        PROCESS_SPLIT_PARTITION(WebCore WebCore PAL_SWIFT_INTEROP_SOURCES PAL_SWIFT_INTEROP_SOURCES)
+        foreach (_binary IN LISTS PROCESS_SPLIT_WebCore_BINARIES)
+            if (PROCESS_SPLIT_${_binary}_PAL_SWIFT_INTEROP_SOURCES)
+                message(FATAL_ERROR "ENABLE_PROCESS_SPLIT: PAL Swift interop sources must stay in WebCore: ${PROCESS_SPLIT_${_binary}_PAL_SWIFT_INTEROP_SOURCES}")
+            endif ()
+        endforeach ()
+    endif ()
+    list(APPEND PAL_PRIVATE_DEFINITIONS WEBKIT_PROCESS_SPLIT)
+    target_compile_options(PAL PRIVATE "$<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fvisibility=default>")
+endif ()
+
+if (PAL_SWIFT_INTEROP_SOURCES)
     list(APPEND PAL_INTERFACE_LIBRARIES "$<TARGET_OBJECTS:PAL_SwiftInterop>")
 endif ()
 
@@ -129,9 +153,31 @@ endif ()
 WEBKIT_FRAMEWORK(PAL)
 WEBKIT_ADD_PREFIX_HEADER(PAL PALPrefix.h PREFIX_LANGUAGES CXX OBJCXX)
 
-if (DEFINED PAL_SWIFT_INTEROP_SOURCES)
+if (PAL_SWIFT_INTEROP_SOURCES)
     WEBKIT_DEFINE_SUBTARGET(PAL_SwiftInterop PAL ${PAL_SWIFT_INTEROP_SOURCES})
     target_precompile_headers(PAL_SwiftInterop REUSE_FROM PAL)
     add_dependencies(PAL_SwiftInterop PAL_CopyHeaders)
+endif ()
+
+if (ENABLE_PROCESS_SPLIT)
+    # The objects of PAL_<B> are compiled with PAL's flags, so they can reuse PAL's precompiled header.
+    # WebCore/CMakeLists.txt reads WEBCORE_PROCESS_SPLIT_PAL_OBJECTS_<B> to link them into B.
+    foreach (_binary IN LISTS PROCESS_SPLIT_WebCore_BINARIES)
+        if (NOT PROCESS_SPLIT_${_binary}_PAL_SOURCES)
+            continue ()
+        endif ()
+        string(MAKE_C_IDENTIFIER "PAL_${_binary}" _pal_target)
+        WEBKIT_DEFINE_SUBTARGET(${_pal_target} PAL ${PROCESS_SPLIT_${_binary}_PAL_SOURCES})
+        target_precompile_headers(${_pal_target} REUSE_FROM PAL)
+        add_dependencies(${_pal_target} PAL_CopyHeaders)
+        set_property(GLOBAL APPEND PROPERTY WEBCORE_PROCESS_SPLIT_PAL_OBJECTS_${_binary} ${_pal_target})
+    endforeach ()
+    set(_pal_home_objects PAL)
+    if (PAL_SWIFT_INTEROP_SOURCES)
+        list(APPEND _pal_home_objects PAL_SwiftInterop)
+    endif ()
+    set_property(GLOBAL APPEND PROPERTY WEBCORE_PROCESS_SPLIT_PAL_OBJECTS_WebCore ${_pal_home_objects})
+    unset(_pal_home_objects)
+    unset(_pal_target)
 endif ()
 

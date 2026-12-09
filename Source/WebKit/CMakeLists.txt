@@ -824,9 +824,14 @@ if (USE_APPLE_INTERNAL_SDK)
     list(APPEND WebKit_PRIVATE_INCLUDE_DIRECTORIES ${WebKitAdditions_HEADERS_DIR})
 endif ()
 
-set(WebProcess_LIBRARIES WebKit)
-set(NetworkProcess_LIBRARIES WebKit)
-set(GPUProcess_LIBRARIES WebKit)
+if (ENABLE_PROCESS_SPLIT)
+    # The services link their process frameworks instead (WEBKIT_PROCESS_SPLIT_SETUP_SERVICE).
+    include(ProcessSplit.cmake)
+else ()
+    set(WebProcess_LIBRARIES WebKit)
+    set(NetworkProcess_LIBRARIES WebKit)
+    set(GPUProcess_LIBRARIES WebKit)
+endif ()
 
 # For platforms that want to use system-provided OpenGL (ES) / EGL headers,
 # these include directories, libraries or definitions need to be
@@ -1619,6 +1624,10 @@ endif ()
 if (WebKit_USE_PLATFORM_SUBTARGET)
     WEBKIT_COMPUTE_SOURCES(WebKitPlatform)
 endif ()
+if (ENABLE_PROCESS_SPLIT)
+    # Moves the files of the other split binaries out of WebKit's lists, before the subtargets below take theirs.
+    WEBKIT_PROCESS_SPLIT_PARTITION_SOURCES()
+endif ()
 
 WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX(WebKit WebKitUIProcess
     PREFIX WebKitUIProcessPrefix.h
@@ -1677,7 +1686,13 @@ endif ()
 
 if (DEFINED WebKit_SWIFT_INTEROP_SOURCES)
     WEBKIT_DEFINE_SUBTARGET(WebKit_SwiftInterop WebKit ${WebKit_SWIFT_INTEROP_SOURCES})
-    WEBKIT_REUSE_PREFIX_HEADER(WebKit_SwiftInterop WebKit WebKitPrefix.h PREFIX_LANGUAGES CXX OBJCXX)
+    if (ENABLE_PROCESS_SPLIT)
+        # Its own PCH: REUSE_FROM would make it depend on the WebKit target, and every process-split binary waits for
+        # the registered object targets.
+        WEBKIT_ADD_PREFIX_HEADER(WebKit_SwiftInterop WebKitPrefix.h PREFIX_NO_CODEGEN PREFIX_LANGUAGES CXX OBJCXX)
+    else ()
+        WEBKIT_REUSE_PREFIX_HEADER(WebKit_SwiftInterop WebKit WebKitPrefix.h PREFIX_LANGUAGES CXX OBJCXX)
+    endif ()
     target_compile_definitions(WebKit_SwiftInterop PRIVATE WK_COMPILING_SWIFT_INTEROP_SUBTARGET)
     # Generate the derived headers (e.g. *Messages.h) first. This target is kept
     # out of the WebKit build order (see below), so it would not wait for them.
@@ -1713,6 +1728,11 @@ if (WebKit_USE_PLATFORM_SUBTARGET)
     endif ()
 endif ()
 
+if (ENABLE_PROCESS_SPLIT)
+    # The split frameworks, and the daemon objects WEBKIT_DEFINE_AUXILIARY_PROCESSES() links.
+    WEBKIT_PROCESS_SPLIT_DEFINE_BINARIES()
+endif ()
+
 if (WEBKIT_SDK_IS_MACOS OR WEBKIT_SDK_IS_IOS_FAMILY)
     # Must run before the WEBKIT_EXECUTABLE() calls below, which read the code
     # signing properties it sets on each service.
@@ -1722,15 +1742,24 @@ endif ()
 if (NOT USE_EXTENSIONKIT)
     list(APPEND WebProcess_PRIVATE_INCLUDE_DIRECTORIES $<TARGET_PROPERTY:WebKit,INCLUDE_DIRECTORIES>)
     WEBKIT_EXECUTABLE(WebProcess)
+    if (ENABLE_PROCESS_SPLIT)
+        WEBKIT_PROCESS_SPLIT_SETUP_SERVICE(WebProcess WebContent)
+    endif ()
     WEBKIT_REUSE_PREFIX_HEADER(WebProcess WebKit WebKitPrefix.h PREFIX_LANGUAGES CXX)
 
     list(APPEND NetworkProcess_PRIVATE_INCLUDE_DIRECTORIES $<TARGET_PROPERTY:WebKit,INCLUDE_DIRECTORIES>)
     WEBKIT_EXECUTABLE(NetworkProcess)
+    if (ENABLE_PROCESS_SPLIT)
+        WEBKIT_PROCESS_SPLIT_SETUP_SERVICE(NetworkProcess Network)
+    endif ()
     WEBKIT_REUSE_PREFIX_HEADER(NetworkProcess WebKit WebKitPrefix.h PREFIX_LANGUAGES CXX)
 
     if (ENABLE_GPU_PROCESS)
         list(APPEND GPUProcess_PRIVATE_INCLUDE_DIRECTORIES $<TARGET_PROPERTY:WebKit,INCLUDE_DIRECTORIES>)
         WEBKIT_EXECUTABLE(GPUProcess)
+        if (ENABLE_PROCESS_SPLIT)
+            WEBKIT_PROCESS_SPLIT_SETUP_SERVICE(GPUProcess GPU)
+        endif ()
         WEBKIT_REUSE_PREFIX_HEADER(GPUProcess WebKit WebKitPrefix.h PREFIX_LANGUAGES CXX)
     endif ()
 endif ()

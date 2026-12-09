@@ -28,6 +28,11 @@ set(DumpRenderTree_FRAMEWORKS
     WebKitLegacy
     bmalloc
 )
+# Process split: DumpRenderTree hosts WebKitLegacy (single process) and may link any process's binaries (see
+# Tools/CMakeLists.txt).
+if (ENABLE_PROCESS_SPLIT)
+    list(APPEND DumpRenderTree_LIBRARIES ${PROCESS_SPLIT_TOOLS_ALL_LIBRARIES})
+endif ()
 
 set(DumpRenderTree_PRIVATE_INCLUDE_DIRECTORIES
     ${CMAKE_BINARY_DIR}

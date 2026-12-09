@@ -770,7 +770,11 @@ void SWServer::resolveUnregistrationJob(const ServiceWorkerJobData& jobData, con
 static void addFetchMetadataHeaders(ResourceRequest& request, const SecurityOrigin& scriptOrigin, ASCIILiteral destination, ASCIILiteral mode)
 {
     Ref requestOrigin = SecurityOrigin::create(request.url());
-    ASSERT(requestOrigin->isPotentiallyTrustworthy());
+    // https://w3c.github.io/webappsec-fetch-metadata/#fetch-integration: only potentially trustworthy URLs get these
+    // headers. Service workers on other origins exist when secure context checks are disabled, and the soft update of
+    // such a registration reaches here (see updateRequestFetchMetadataHeaders in CachedResourceLoader.cpp).
+    if (!requestOrigin->isPotentiallyTrustworthy())
+        return;
 
     auto site = [&]() -> ASCIILiteral {
         if (scriptOrigin.isSameOriginAs(requestOrigin))

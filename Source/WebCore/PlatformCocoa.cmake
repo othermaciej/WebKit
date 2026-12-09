@@ -204,6 +204,10 @@ if (ENABLE_WEBGPU)
     list(APPEND WebCore_FRAMEWORKS WebGPU)
 endif ()
 
+# With ENABLE_PROCESS_SPLIT, libPAL.a only holds the PAL objects assigned to the shared binary WebCore (the other
+# binaries link their PAL objects from PAL_<binary>, see PAL/pal/CMakeLists.txt), so force-loading it still puts
+# every PAL object into exactly one binary. It is needed because shared PAL code may be used only by the split
+# binaries that link WebCore.
 set(WebCore_EXTRA_LINK_OPTIONS "LINKER:-force_load,$<TARGET_FILE:PAL>")
 
 find_library(COREUI_FRAMEWORK CoreUI HINTS ${CMAKE_OSX_SYSROOT}/System/Library/PrivateFrameworks)
@@ -1583,6 +1587,10 @@ set(WebCore_USER_AGENT_SCRIPTS
 # Listed as a framework so WEBKIT_LIBRARY() skips PAL, which WebCore already
 # contains, instead of linking a second copy of it into WebCoreTestSupport.
 list(APPEND WebCoreTestSupport_FRAMEWORKS WebCore)
+if (ENABLE_PROCESS_SPLIT)
+    # Testing code may use WebCore code of any process.
+    list(APPEND WebCoreTestSupport_FRAMEWORKS WebCore_UI WebCore_WebContent WebCore_Network WebCore_GPU WebCore_Legacy)
+endif ()
 list(APPEND WebCoreTestSupport_LIBRARIES PRIVATE ${IOKIT_LIBRARY})
 list(APPEND WebCoreTestSupport_PRIVATE_HEADERS
     testing/cocoa/CocoaColorSerialization.h
@@ -2000,3 +2008,93 @@ set(WebCore_PRIVATE_HEADERS
     testing/js/WebCoreTestSupport.h
 )
 list(REMOVE_ITEM WebCore_PRIVATE_FRAMEWORK_HEADERS ${WebCore_PRIVATE_HEADERS})
+
+# Process split prototype (ENABLE_PROCESS_SPLIT): the frameworks that hold the WebCore (and PAL) code that only one
+# process runs (WebCore_UI, WebCore_WebContent, WebCore_Network, WebCore_GPU), or only WebKitLegacy and tests
+# (WebCore_Legacy). They are link-only: their objects compile in the OBJECT libraries made by
+# WEBCORE_PROCESS_SPLIT_DEFINE_OBJECTS (WebCore/CMakeLists.txt) and PAL/pal/CMakeLists.txt. Layering:
+# WebCore_<process> links WebCore and JavaScriptCore (WebCore_GPU only JavaScriptCore_Shared, see
+# Source/JavaScriptCore/ProcessSplit.cmake); WebCore_Legacy also links every WebCore_<process>.
+# References from a binary to code of a binary it does not link become weak imports (PROCESS_SPLIT_ADD_WEAK_IMPORTS).
+# Consumers link them as WebKit::<name>, or list <name> in their _FRAMEWORKS.
+function(_WEBCORE_DEFINE_PROCESS_SPLIT_FRAMEWORK _binary)
+    # Nothing compiles in these targets, so they need no header maps (which would also add include directories to
+    # every target of this directory).
+    set(USE_HEADER_MAPS OFF)
+
+    set(${_binary}_LIBRARY_TYPE SHARED)
+    WEBKIT_FRAMEWORK_DECLARE(${_binary})
+
+    set(_split_depends WebCore)
+    if (_binary STREQUAL "WebCore_Legacy")
+        list(APPEND _split_depends WebCore_UI WebCore_WebContent WebCore_Network WebCore_GPU)
+    endif ()
+    # WebCore_FRAMEWORKS resolves to JavaScriptCore, JavaScriptCore_Shared (WTF and bmalloc), WebCore (with PAL) and
+    # WebGPU.
+    set(${_binary}_FRAMEWORKS ${WebCore_FRAMEWORKS} ${_split_depends})
+    if (_binary STREQUAL "WebCore_GPU")
+        # The GPU process doesn't load the JavaScript engine.
+        list(REMOVE_ITEM ${_binary}_FRAMEWORKS JavaScriptCore)
+    else ()
+        list(APPEND _split_depends JavaScriptCore)
+    endif ()
+    # The system libraries WebCore links; -dead_strip_dylibs drops those a binary doesn't use.
+    set(${_binary}_LIBRARIES ${WebCore_LIBRARIES})
+    # What WebKit::<binary> links. Consumers get WebCore's headers from WebKit::WebCore.
+    set(${_binary}_INTERFACE_LIBRARIES ${_binary})
+
+    get_property(_pal_objects GLOBAL PROPERTY WEBCORE_PROCESS_SPLIT_PAL_OBJECTS_${_binary})
+    set(_object_targets ${WebCore_${_binary}_PROCESS_SPLIT_OBJECT_TARGETS} ${_pal_objects})
+    foreach (_objects IN LISTS _object_targets)
+        target_sources(${_binary} PRIVATE "$<FILTER:$<TARGET_OBJECTS:${_objects}>,EXCLUDE,\\.(g|p)ch$>")
+    endforeach ()
+
+    string(REPLACE "_" "-" _bundle_identifier "com.apple.${_binary}")
+    set(PRODUCT_NAME "${_binary}")
+    set(PRODUCT_BUNDLE_IDENTIFIER "${_bundle_identifier}")
+    WEBKIT_PROCESS_INFO_PLIST(${WEBCORE_DIR}/Info.plist ${CMAKE_CURRENT_BINARY_DIR}/${_binary}-Info.plist TARGET ${_binary})
+    set_target_properties(${_binary} PROPERTIES
+        FRAMEWORK_VERSION A
+        LINKER_LANGUAGE CXX
+        MACOSX_FRAMEWORK_IDENTIFIER ${_bundle_identifier}
+    )
+    if (WebCore_INSTALL_NAME_DIR)
+        set_target_properties(${_binary} PROPERTIES INSTALL_NAME_DIR "${WebCore_INSTALL_NAME_DIR}")
+    endif ()
+
+    target_link_options(${_binary} PRIVATE
+        "LINKER:-unexported_symbols_list,${WEBCORE_DIR}/Configurations/WebCore.unexp"
+        "LINKER:-weak-lxslt"
+    )
+    if (NOT WEBKIT_SDK_IS_MACCATALYST)
+        target_link_options(${_binary} PRIVATE "LINKER:-weak_framework,BrowserEngineKit")
+    endif ()
+    if (USE_LIBWEBRTC)
+        target_link_options(${_binary} PRIVATE "LINKER:-weak_library,$<TARGET_FILE:webrtc>")
+        add_dependencies(${_binary} webrtc)
+    endif ()
+    if (_binary STREQUAL "WebCore_GPU" AND ENABLE_WEBGPU)
+        # WebCore_GPU's only WebGPU reference is the weak availability check in WebGPUCreateImpl.cpp, which would make
+        # ld weak-link WebGPU. Keep the GPU process's de facto behavior (WebGPU is a required dependency, as it is of
+        # WebCore) with one strong reference.
+        target_link_options(${_binary} PRIVATE "LINKER:-u,_wgpuInstanceRelease")
+    endif ()
+    if (TARGET ANGLE-shared)
+        set_property(TARGET ${_binary} PROPERTY LINK_LIBRARY_OVERRIDE_ANGLE-shared WEAK_LIBRARY)
+    endif ()
+
+    WEBKIT_FRAMEWORK(${_binary})
+
+    PROCESS_SPLIT_REGISTER_OBJECTS(${_binary} ${_object_targets})
+    PROCESS_SPLIT_ADD_WEAK_IMPORTS(${_binary} BINARY ${_binary} DEPENDS ${_split_depends})
+endfunction()
+
+# Called from WebCore/CMakeLists.txt after WEBKIT_FRAMEWORK(WebCore), in the directory scope.
+macro(WEBCORE_DEFINE_PROCESS_SPLIT_FRAMEWORKS)
+    foreach (_binary IN LISTS WebCore_PROCESS_SPLIT_BINARIES)
+        _WEBCORE_DEFINE_PROCESS_SPLIT_FRAMEWORK(${_binary})
+        # Like the <Framework>_LIBRARY_TYPE variables of OptionsCocoa.cmake, for WebKitLegacy, WebKit and Tools.
+        set(${_binary}_LIBRARY_TYPE SHARED)
+        set(${_binary}_LIBRARY_TYPE SHARED PARENT_SCOPE)
+    endforeach ()
+endmacro()

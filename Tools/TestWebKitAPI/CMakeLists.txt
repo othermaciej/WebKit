@@ -408,6 +408,10 @@ if (ENABLE_WEBCORE)
         WebKit::WebCoreTestSupport
         WebKit::gtest
     )
+    # Process split: WebCore unit tests may link every WebCore binary (see Tools/CMakeLists.txt).
+    if (ENABLE_PROCESS_SPLIT)
+        list(APPEND TestWebCore_LIBRARIES ${PROCESS_SPLIT_TOOLS_WEBCORE_LIBRARIES})
+    endif ()
     set(TestWebCore_FRAMEWORKS
         JavaScriptCore
         PAL
@@ -557,6 +561,11 @@ if (ENABLE_WEBKIT)
         TestWebKitAPIBase
         WebKit::gtest
     )
+    # Process split: TestWebKitAPI unit-tests framework internals, so it may link every split binary (see
+    # Tools/CMakeLists.txt).
+    if (ENABLE_PROCESS_SPLIT)
+        list(APPEND TestWebKit_LIBRARIES ${PROCESS_SPLIT_TOOLS_ALL_LIBRARIES})
+    endif ()
     set(TestWebKit_FRAMEWORKS
         WebKit
     )
@@ -634,7 +643,14 @@ if (ENABLE_WEBKIT)
 
     target_compile_definitions(TestWebKitAPIInjectedBundle PRIVATE BUILDING_TestWebKit)
     target_include_directories(TestWebKitAPIInjectedBundle PRIVATE ${TestWebKit_PRIVATE_INCLUDE_DIRECTORIES})
-    target_link_libraries(TestWebKitAPIInjectedBundle PRIVATE WebKit::WebKit WebKit::gtest)
+    if (ENABLE_PROCESS_SPLIT)
+        # The bundle runs in the WebContent process: link the bundle SPI binary and the WebCore binaries instead
+        # of WebKit (UI), but keep WebKit's compile usage requirements (headers).
+        target_link_libraries(TestWebKitAPIInjectedBundle PRIVATE ${PROCESS_SPLIT_TOOLS_BUNDLE_LIBRARIES} $<COMPILE_ONLY:WebKit::WebKit> WebKit::gtest)
+        add_dependencies(TestWebKitAPIInjectedBundle WebKit)
+    else ()
+        target_link_libraries(TestWebKitAPIInjectedBundle PRIVATE WebKit::WebKit WebKit::gtest)
+    endif ()
 
     if (COMPILER_IS_GCC_OR_CLANG)
         WEBKIT_ADD_TARGET_CXX_FLAGS(TestWebKitAPIInjectedBundle ${TestWebKitAPI_DISABLED_WARNINGS})
@@ -687,7 +703,21 @@ if (ENABLE_WEBKIT)
             WebKit::gtest
         )
 
-        if (APPLE)
+        if (APPLE AND ENABLE_PROCESS_SPLIT)
+            # Process split: the WebKitPlatform sources are partitioned across the split binaries, so link the
+            # binaries instead of compiling the WebKitPlatform objects in. TestIPC may link every split binary
+            # (see Tools/CMakeLists.txt); WebKit re-exports WebKit_Shared.
+            list(APPEND TestIPC_SOURCES
+                ${WEBKIT_DIR}/Shared/WebFoundTextRange.cpp
+            )
+
+            list(APPEND TestIPC_LIBRARIES
+                WebKit::JavaScriptCore
+                WebKit::WebCore
+                WebKit::WebKit
+                ${PROCESS_SPLIT_TOOLS_ALL_LIBRARIES}
+            )
+        elseif (APPLE)
             list(APPEND TestIPC_SOURCES
                 ${WEBKIT_DIR}/Shared/WebFoundTextRange.cpp
 

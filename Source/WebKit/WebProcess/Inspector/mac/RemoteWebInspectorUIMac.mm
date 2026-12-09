@@ -26,7 +26,7 @@
 #import "config.h"
 #import "RemoteWebInspectorUI.h"
 
-#import "WKInspectorViewController.h"
+#import "WebInspectorResourceURL.h"
 
 #if PLATFORM(MAC)
 
@@ -58,7 +58,7 @@ bool RemoteWebInspectorUI::canPickColorFromScreen()
 
 String RemoteWebInspectorUI::localizedStringsURL() const
 {
-    return [WKInspectorViewController URLForInspectorResource:@"localizedStrings.js"].absoluteString;
+    return [inspectorResourceURL(@"localizedStrings.js") absoluteString];
 }
 
 } // namespace WebKit

@@ -47,6 +47,7 @@
 #import "WKWebProcessPlugInBrowserContextControllerInternal.h"
 #import "WebFrame.h"
 #import "WebInspectorBackend.h"
+#import "WebKitFrameworkBundle.h"
 #import "WebPage.h"
 #import "WebPageGroupProxy.h"
 #import "WebPreferencesDefaultValues.h"
@@ -1029,7 +1030,7 @@ void WebProcess::initializeSandbox(const AuxiliaryProcessInitializationParameter
     registerVorbisDecoderIfNeeded();
 #endif
 
-    auto webKitBundle = [NSBundle bundleForClass:NSClassFromString(@"WKWebView")];
+    RetainPtr webKitBundle = webKitFrameworkBundle();
 
 #if CPU(ARM64)
     sandboxParameters.setOverrideSandboxProfilePath(makeString(String([webKitBundle resourcePath]), "/com.apple.WebProcess.sb"_s));
@@ -1039,7 +1040,7 @@ void WebProcess::initializeSandbox(const AuxiliaryProcessInitializationParameter
 
     AuxiliaryProcess::initializeSandbox(parameters, sandboxParameters);
 #elif ENABLE(SIMULATOR_SANDBOX)
-    auto webKitBundle = [NSBundle bundleForClass:NSClassFromString(@"WKWebView")];
+    RetainPtr webKitBundle = webKitFrameworkBundle();
     String path = makeString(String([webKitBundle bundlePath]), "/com.apple.WebKit.WebContent.simulator"_s);
     auto handle = FileSystem::openFile(path, FileSystem::FileOpenMode::Read, FileSystem::FileAccessPermission::All, { FileSystem::FileLockMode::Exclusive, FileSystem::FileLockMode::Nonblocking });
     if (auto data = handle.readAll()) {

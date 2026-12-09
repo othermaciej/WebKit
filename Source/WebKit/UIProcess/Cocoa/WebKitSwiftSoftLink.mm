@@ -30,6 +30,10 @@
 #include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
 #include <wtf/posix/POSIXExtras.h>
 
+#if defined(WEBKIT_PROCESS_SPLIT) && WEBKIT_PROCESS_SPLIT
+#import "WebKitFrameworkBundle.h"
+#endif
+
 namespace WebKit {
 
 extern void* WebKitSwiftLibrary(bool isOptional = false);
@@ -40,6 +44,16 @@ void* WebKitSwiftLibrary(bool isOptional)
         // Start by searching for the library in DYLD_LIBRARY_PATH:
         if ((library = dlopen("libWebKitSwift.dylib", RTLD_NOW)))
             return library;
+
+#if defined(WEBKIT_PROCESS_SPLIT) && WEBKIT_PROCESS_SPLIT
+        // Process split: this code is in WebKit_Shared, not WebKit.framework's own binary, so locate the dylib in
+        // WebKit.framework's bundle rather than next to the image that contains this function.
+        if (RetainPtr bundle = webKitFrameworkBundle()) {
+            auto dylibPath = WTF::FileSystemImpl::pathByAppendingComponent(String([bundle bundlePath]), "Versions/A/Frameworks/libWebKitSwift.dylib"_s);
+            if ((library = posixDlopen(makeUTF8CString(dylibPath), RTLD_NOW)))
+                return library;
+        }
+#endif
 
         // Then search in the Frameworks/ directory of the currently loaded version of WebKit.framework:
         Dl_info info { };

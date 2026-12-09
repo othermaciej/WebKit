@@ -46,3 +46,80 @@ inline void populateJITOperations() { }
 #endif // ENABLE(JIT_OPERATION_VALIDATION) || ENABLE(JIT_OPERATION_DISASSEMBLY)
 
 }
+
+#if defined(WEBKIT_PROCESS_SPLIT)
+
+#include <JavaScriptCore/InitializeThreading.h>
+#include <wtf/RuntimeApplicationChecks.h>
+
+namespace WebCore {
+
+// The GPU process doesn't load the JavaScript engine (JavaScriptCore), only JavaScriptCore_Shared: WTF and the JSC data
+// types and regular expressions it uses. It can't call JSC::initialize(), and has no JIT operations to register.
+inline bool processLoadsJavaScriptEngine()
+{
+    return !isInGPUProcess();
+}
+
+// JSC::initialize(), or in a process without the JavaScript engine the initialization its JSC code needs.
+inline void initializeJavaScriptCoreForProcess()
+{
+    if (!processLoadsJavaScriptEngine()) {
+        JSC::initializeWithoutJavaScript();
+        return;
+    }
+    JSC::initialize();
+}
+
+}
+
+// The process split prototype links WebCore's code into several images: WebCore and the images below. The JIT
+// operation annotations are in the __jsc_ops section of the image that defines the operation, so every image
+// registers its own section: the build compiles WEBCORE_DEFINE_PROCESS_SPLIT_IMAGE_JIT_OPERATIONS(<image>) into
+// each one, and WebCore::populateJITOperations() and WebCore::populateDisassemblyLabels() call the functions of
+// the images that are loaded (WebCore references them weakly, since it doesn't link those images).
+#define WEBCORE_FOR_EACH_PROCESS_SPLIT_IMAGE(macro) \
+    macro(WebCore_UI) \
+    macro(WebCore_WebContent) \
+    macro(WebCore_Network) \
+    macro(WebCore_GPU) \
+    macro(WebCore_Legacy)
+
+#if ENABLE(JIT_OPERATION_VALIDATION) || ENABLE(JIT_OPERATION_DISASSEMBLY)
+
+#include <JavaScriptCore/JITOperationList.h>
+
+#if ENABLE(JIT_OPERATION_VALIDATION)
+#define WEBCORE_DEFINE_PROCESS_SPLIT_IMAGE_POPULATE_JIT_OPERATIONS(image) \
+    extern "C" WEBCORE_EXPORT void image##_populateJITOperations(); \
+    void image##_populateJITOperations() \
+    { \
+        JSC::JITOperationList::populatePointersInEmbedder(&startOfJITOperationsIn##image, &endOfJITOperationsIn##image); \
+    }
+#else
+#define WEBCORE_DEFINE_PROCESS_SPLIT_IMAGE_POPULATE_JIT_OPERATIONS(image)
+#endif
+
+#if ENABLE(JIT_OPERATION_DISASSEMBLY)
+#define WEBCORE_DEFINE_PROCESS_SPLIT_IMAGE_POPULATE_DISASSEMBLY_LABELS(image) \
+    extern "C" WEBCORE_EXPORT void image##_populateDisassemblyLabels(); \
+    void image##_populateDisassemblyLabels() \
+    { \
+        JSC::JITOperationList::populateDisassemblyLabelsInEmbedder(&startOfJITOperationsIn##image, &endOfJITOperationsIn##image); \
+    }
+#else
+#define WEBCORE_DEFINE_PROCESS_SPLIT_IMAGE_POPULATE_DISASSEMBLY_LABELS(image)
+#endif
+
+// The section$start/section$end symbols resolve to the section of the image being linked.
+#define WEBCORE_DEFINE_PROCESS_SPLIT_IMAGE_JIT_OPERATIONS(image) \
+    extern const JSC::JITOperationAnnotation startOfJITOperationsIn##image __asm__("section$start$__DATA_CONST$__jsc_ops"); \
+    extern const JSC::JITOperationAnnotation endOfJITOperationsIn##image __asm__("section$end$__DATA_CONST$__jsc_ops"); \
+    WEBCORE_DEFINE_PROCESS_SPLIT_IMAGE_POPULATE_JIT_OPERATIONS(image) \
+    WEBCORE_DEFINE_PROCESS_SPLIT_IMAGE_POPULATE_DISASSEMBLY_LABELS(image)
+
+#else
+#define WEBCORE_DEFINE_PROCESS_SPLIT_IMAGE_JIT_OPERATIONS(image)
+#endif // ENABLE(JIT_OPERATION_VALIDATION) || ENABLE(JIT_OPERATION_DISASSEMBLY)
+
+#endif // defined(WEBKIT_PROCESS_SPLIT)

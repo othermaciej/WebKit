@@ -174,7 +174,13 @@ target_include_directories(WGSLCore PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/AST
     ${CMAKE_CURRENT_SOURCE_DIR}/Metal)
-target_link_libraries(WGSLCore PUBLIC WebKit::JavaScriptCore)
+if (ENABLE_PROCESS_SPLIT)
+    # WGSL only uses WTF, which is in JavaScriptCore_Shared: WebGPU loads in the GPU process, which doesn't load the
+    # JavaScript engine (see Source/JavaScriptCore/ProcessSplit.cmake).
+    target_link_libraries(WGSLCore PUBLIC WebKit::JavaScriptCore_Shared)
+else ()
+    target_link_libraries(WGSLCore PUBLIC WebKit::JavaScriptCore)
+endif ()
 add_dependencies(WGSLCore wgsl-types)
 
 # wgslc executable

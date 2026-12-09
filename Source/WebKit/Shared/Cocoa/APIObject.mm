@@ -555,6 +555,18 @@ void* Object::newObject(size_t size, Type type)
         break;
     }
 
+#if defined(WEBKIT_PROCESS_SPLIT) && WEBKIT_PROCESS_SPLIT
+    // Process split prototype: most wrapper classes are defined in WebKit (UI), so outside the UI process they are
+    // weak imports that are Nil, and +alloc returns nil. Use the generic WKObject wrapper there, which keeps the
+    // API::Object in its extra bytes; nothing outside the UI process uses the specific wrapper class's API.
+    if (!wrapper) {
+        static std::array<std::atomic<bool>, 256> loggedTypes;
+        if (!loggedTypes[static_cast<uint8_t>(type)].exchange(true))
+            WTFLogAlways("PROCESS SPLIT: no wrapper class for API::Object type %d in this process; using WKObject", static_cast<int>(type));
+        wrapper = allocateWKObject([WKObject class], size);
+    }
+#endif
+
     SUPPRESS_UNRETAINED_LOCAL __unsafe_unretained id<WKObject> object = (__bridge id<WKObject>)wrapper;
     apiObjectsUnderConstruction().add(&object._apiObject, wrapper);
     return &object._apiObject;

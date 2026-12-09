@@ -540,7 +540,7 @@ window.onload = function() {
 )PSONRESOURCE"_s;
 
 #if PLATFORM(MAC)
-static constexpr auto linkToAppleTestBytes = R"PSONRESOURCE(
+[[maybe_unused]] static constexpr auto linkToAppleTestBytes = R"PSONRESOURCE(
 <script>
 window.addEventListener('pageshow', function(event) {
     if (event.persisted)

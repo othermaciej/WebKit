@@ -837,13 +837,14 @@ static bool renderThemePaintSwitch(OptionSet<ControlStyle::State> states, const 
 
 } // namespace WebCore
 
-@interface WebCoreRenderThemeBundle : NSObject
-@end
-
-@implementation WebCoreRenderThemeBundle
-@end
-
 namespace WebCore {
+
+// Not +[NSBundle bundleForClass:] with a class of this file: the file isn't always linked into WebCore.framework
+// (the process split prototype links it into WebCore_WebContent), but the resources are always there.
+static NSBundle *webCoreBundle()
+{
+    return [NSBundle bundleWithIdentifier:@"com.apple.WebCore"];
+}
 
 constexpr int kThumbnailBorderStrokeWidth = 1;
 constexpr int kThumbnailBorderCornerRadius = 1;
@@ -1293,7 +1294,7 @@ Vector<String, 2> RenderThemeCocoa::mediaControlsScripts()
 {
     // FIXME: Localized strings are not worth having a script. We should make it JSON data etc. instead.
     if (m_mediaControlsLocalizedStringsScript.isEmpty()) {
-        NSBundle *bundle = [NSBundle bundleForClass:[WebCoreRenderThemeBundle class]];
+        NSBundle *bundle = webCoreBundle();
         m_mediaControlsLocalizedStringsScript = [NSString stringWithContentsOfFile:retainPtr([bundle pathForResource:@"modern-media-controls-localized-strings" ofType:@"js"]).get() encoding:NSUTF8StringEncoding error:nil];
     }
 
@@ -1309,14 +1310,14 @@ Vector<String, 2> RenderThemeCocoa::mediaControlsScripts()
 RefPtr<FragmentedSharedBuffer> RenderThemeCocoa::mediaControlsImageDataForIconNameAndType(const String& iconName, const String& iconType)
 {
     NSString *directory = @"modern-media-controls/images";
-    NSBundle *bundle = [NSBundle bundleForClass:[WebCoreRenderThemeBundle class]];
+    NSBundle *bundle = webCoreBundle();
     return SharedBuffer::create([NSData dataWithContentsOfFile:retainPtr([bundle pathForResource:iconName.createNSString().get() ofType:iconType.createNSString().get() inDirectory:directory]).get()]);
 }
 
 String RenderThemeCocoa::mediaControlsBase64StringForIconNameAndType(const String& iconName, const String& iconType)
 {
     NSString *directory = @"modern-media-controls/images";
-    NSBundle *bundle = [NSBundle bundleForClass:[WebCoreRenderThemeBundle class]];
+    NSBundle *bundle = webCoreBundle();
     return [[NSData dataWithContentsOfFile:retainPtr([bundle pathForResource:iconName.createNSString().get() ofType:iconType.createNSString().get() inDirectory:directory]).get()] base64EncodedStringWithOptions:0];
 }
 

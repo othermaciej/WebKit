@@ -61,7 +61,11 @@ static void runInitializationCode(void* = nullptr)
     RELEASE_ASSERT_WITH_MESSAGE([NSThread isMainThread], "InitializeWebKit2 should be called on the main thread");
 
     WTF::initializeMainThread();
+#if defined(WEBKIT_PROCESS_SPLIT)
+    WebCore::initializeJavaScriptCoreForProcess();
+#else
     JSC::initialize();
+#endif
     WebCore::initializeCommonAtomStrings();
 #if PLATFORM(IOS_FAMILY)
     InitWebCoreThreadSystemInterface();

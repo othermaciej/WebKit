@@ -191,6 +191,27 @@
     (subpath "/System/Library/PrivateFrameworks")
     (subpath "/usr/lib"))
 
+;; Process split prototype: in local development builds, let the process map the build's WebKit frameworks after
+;; launch, as an installed WebKit can be mapped from /System/Library/Frameworks. Otherwise a system framework that links
+;; WebKit.framework (DataDetectors, Lookup, ...) gets the shared cache's WebKit mixed with the build's WebCore.
+(when (equal? (param "WK_FRAMEWORKS_ARE_RELOCATED") "YES")
+    (allow file-read* file-map-executable
+        (literal (string-append (param "WEBKIT2_FRAMEWORK_DIR") "/WebKit.framework/Versions/A/WebKit"))
+        (literal (string-append (param "WEBKIT2_FRAMEWORK_DIR") "/WebKitLegacy.framework/Versions/A/WebKitLegacy"))
+        (literal (string-append (param "WEBKIT2_FRAMEWORK_DIR") "/WebKit_Shared.framework/Versions/A/WebKit_Shared"))
+        (literal (string-append (param "WEBKIT2_FRAMEWORK_DIR") "/WebKit_WebContent.framework/Versions/A/WebKit_WebContent"))
+        (literal (string-append (param "WEBKIT2_FRAMEWORK_DIR") "/WebKit_Network.framework/Versions/A/WebKit_Network"))
+        (literal (string-append (param "WEBKIT2_FRAMEWORK_DIR") "/WebKit_GPU.framework/Versions/A/WebKit_GPU"))
+        (literal (string-append (param "WEBKIT2_FRAMEWORK_DIR") "/WebKit_InjectedBundle.framework/Versions/A/WebKit_InjectedBundle"))
+        (literal (string-append (param "WEBKIT2_FRAMEWORK_DIR") "/WebCore.framework/Versions/A/WebCore"))
+        (literal (string-append (param "WEBKIT2_FRAMEWORK_DIR") "/WebCore_UI.framework/Versions/A/WebCore_UI"))
+        (literal (string-append (param "WEBKIT2_FRAMEWORK_DIR") "/WebCore_WebContent.framework/Versions/A/WebCore_WebContent"))
+        (literal (string-append (param "WEBKIT2_FRAMEWORK_DIR") "/WebCore_Network.framework/Versions/A/WebCore_Network"))
+        (literal (string-append (param "WEBKIT2_FRAMEWORK_DIR") "/WebCore_GPU.framework/Versions/A/WebCore_GPU"))
+        (literal (string-append (param "WEBKIT2_FRAMEWORK_DIR") "/WebCore_Legacy.framework/Versions/A/WebCore_Legacy"))
+        (literal (string-append (param "WEBKIT2_FRAMEWORK_DIR") "/JavaScriptCore.framework/Versions/A/JavaScriptCore"))
+        (literal (string-append (param "WEBKIT2_FRAMEWORK_DIR") "/JavaScriptCore_Shared.framework/Versions/A/JavaScriptCore_Shared"))))
+
 (if (positive? (string-length (param "DARWIN_USER_TEMP_DIR")))
     (allow file-map-executable
         (subpath (param "DARWIN_USER_TEMP_DIR"))))

@@ -35,12 +35,32 @@ namespace WebCore {
 extern const JSC::JITOperationAnnotation startOfJITOperationsInWebCore __asm__("section$start$__DATA_CONST$__jsc_ops");
 extern const JSC::JITOperationAnnotation endOfJITOperationsInWebCore __asm__("section$end$__DATA_CONST$__jsc_ops");
 
+#if defined(WEBKIT_PROCESS_SPLIT)
+// Defined in the other WebCore images (see WebCoreJITOperations.h); null when that image isn't loaded.
+#define WEBCORE_DECLARE_PROCESS_SPLIT_IMAGE_FUNCTIONS(image) \
+    extern "C" void image##_populateJITOperations() __attribute__((weak_import)); \
+    extern "C" void image##_populateDisassemblyLabels() __attribute__((weak_import));
+WEBCORE_FOR_EACH_PROCESS_SPLIT_IMAGE(WEBCORE_DECLARE_PROCESS_SPLIT_IMAGE_FUNCTIONS)
+#undef WEBCORE_DECLARE_PROCESS_SPLIT_IMAGE_FUNCTIONS
+#endif
+
 #if ENABLE(JIT_OPERATION_VALIDATION)
 void populateJITOperations()
 {
+#if defined(WEBKIT_PROCESS_SPLIT)
+    if (!processLoadsJavaScriptEngine())
+        return;
+#endif
     static std::once_flag onceKey;
     std::call_once(onceKey, [] {
         JSC::JITOperationList::populatePointersInEmbedder(&startOfJITOperationsInWebCore, &endOfJITOperationsInWebCore);
+#if defined(WEBKIT_PROCESS_SPLIT)
+#define WEBCORE_POPULATE_PROCESS_SPLIT_IMAGE_JIT_OPERATIONS(image) \
+        if (image##_populateJITOperations) \
+            image##_populateJITOperations();
+        WEBCORE_FOR_EACH_PROCESS_SPLIT_IMAGE(WEBCORE_POPULATE_PROCESS_SPLIT_IMAGE_JIT_OPERATIONS)
+#undef WEBCORE_POPULATE_PROCESS_SPLIT_IMAGE_JIT_OPERATIONS
+#endif
     });
 #if ENABLE(JIT_OPERATION_DISASSEMBLY)
     if (JSC::Options::needDisassemblySupport()) [[unlikely]]
@@ -52,9 +72,20 @@ void populateJITOperations()
 #if ENABLE(JIT_OPERATION_DISASSEMBLY)
 void populateDisassemblyLabels()
 {
+#if defined(WEBKIT_PROCESS_SPLIT)
+    if (!processLoadsJavaScriptEngine())
+        return;
+#endif
     static std::once_flag onceKey;
     std::call_once(onceKey, [] {
         JSC::JITOperationList::populateDisassemblyLabelsInEmbedder(&startOfJITOperationsInWebCore, &endOfJITOperationsInWebCore);
+#if defined(WEBKIT_PROCESS_SPLIT)
+#define WEBCORE_POPULATE_PROCESS_SPLIT_IMAGE_DISASSEMBLY_LABELS(image) \
+        if (image##_populateDisassemblyLabels) \
+            image##_populateDisassemblyLabels();
+        WEBCORE_FOR_EACH_PROCESS_SPLIT_IMAGE(WEBCORE_POPULATE_PROCESS_SPLIT_IMAGE_DISASSEMBLY_LABELS)
+#undef WEBCORE_POPULATE_PROCESS_SPLIT_IMAGE_DISASSEMBLY_LABELS
+#endif
     });
 }
 #endif // ENABLE(JIT_OPERATION_DISASSEMBLY)

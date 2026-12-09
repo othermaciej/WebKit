@@ -49,6 +49,9 @@ Platform/IPC/cocoa/SharedFileHandleCocoa.cpp
 Platform/cocoa/_WKWebViewTextInputNotifications.mm @nonARC
 
 Shared/API/Cocoa/WKMain.mm @nonARC
+Shared/API/Cocoa/WKMainAdAttributionDaemon.mm @nonARC
+Shared/API/Cocoa/WKMainWebPushDaemon.mm @nonARC
+Shared/API/Cocoa/WKMainWebPushTool.mm @nonARC
 
 Shared/AdditionalFonts.mm @nonARC
 

@@ -38,6 +38,7 @@
 #import "WKProcessPoolInternal.h"
 #import "WKWebViewInternal.h"
 #import "WKWebsiteDataStoreInternal.h"
+#import "WebInspectorResourceURL.h"
 #import "WebInspectorUIProxy.h"
 #import "WebInspectorUtilities.h"
 #import "WebPageProxy.h"
@@ -56,8 +57,6 @@
 #import "WKWebExtensionController.h"
 #import "WebExtensionController.h"
 #endif
-
-static NSString * const WKInspectorResourceScheme = @"inspector-resource";
 
 static NSString * const safeAreaInsetsKVOKey = @"safeAreaInsets";
 static void* const safeAreaInsetsKVOContext = (void*)&safeAreaInsetsKVOContext;
@@ -141,12 +140,12 @@ static void* const safeAreaInsetsKVOContext = (void*)&safeAreaInsetsKVOContext;
 {
     RetainPtr<WKWebViewConfiguration> configuration = adoptNS([[WKWebViewConfiguration alloc] init]);
     RetainPtr<WKInspectorResourceURLSchemeHandler> inspectorSchemeHandler = adoptNS([WKInspectorResourceURLSchemeHandler new]);
-    RetainPtr<NSMutableSet<NSString *>> allowedURLSchemes = adoptNS([[NSMutableSet alloc] initWithObjects:WKInspectorResourceScheme, nil]);
+    RetainPtr<NSMutableSet<NSString *>> allowedURLSchemes = adoptNS([[NSMutableSet alloc] initWithObjects:WebKit::inspectorResourceURLScheme(), nil]);
     for (auto& pair : _configuration->_configuration->urlSchemeHandlers())
         [allowedURLSchemes addObject:pair.second.createNSString().get()];
 
     [inspectorSchemeHandler setAllowedURLSchemesForCSP:allowedURLSchemes.get()];
-    [configuration setURLSchemeHandler:inspectorSchemeHandler.get() forURLScheme:WKInspectorResourceScheme];
+    [configuration setURLSchemeHandler:inspectorSchemeHandler.get() forURLScheme:WebKit::inspectorResourceURLScheme()];
 
     RefPtr inspectedPage = _inspectedPage.get();
 #if ENABLE(WK_WEB_EXTENSIONS) && ENABLE(INSPECTOR_EXTENSIONS)
@@ -230,7 +229,7 @@ static void* const safeAreaInsetsKVOContext = (void*)&safeAreaInsetsKVOContext;
 
 + (NSURL *)URLForInspectorResource:(NSString *)resource
 {
-    return [NSURL URLWithString:adoptNS([[NSString alloc] initWithFormat:@"%@:///%@", WKInspectorResourceScheme, resource]).get()].URLByStandardizingPath;
+    return WebKit::inspectorResourceURL(resource).autorelease();
 }
 
 - (void)didAttachOrDetach
@@ -341,7 +340,7 @@ static void* const safeAreaInsetsKVOContext = (void*)&safeAreaInsetsKVOContext;
     }
 
     // Allow loading of the main inspector file.
-    if ([navigationAction.request.URL.scheme isEqualToString:WKInspectorResourceScheme]) {
+    if ([navigationAction.request.URL.scheme isEqualToString:WebKit::inspectorResourceURLScheme()]) {
         decisionHandler(WKNavigationActionPolicyAllow);
         return;
     }

@@ -38,7 +38,12 @@ template<> struct WrapperTraits<WebExtensionMatchPattern> {
 }
 
 @interface WKWebExtensionMatchPattern () <WKObject> {
+#if defined(WEBKIT_PROCESS_SPLIT) && WEBKIT_PROCESS_SPLIT
+    // The process split puts this class and code that accesses the ivar in different binaries.
+@public
+#else
 @package
+#endif
     AlignedStorage<WebKit::WebExtensionMatchPattern> _webExtensionMatchPattern;
 }
 

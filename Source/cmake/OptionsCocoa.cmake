@@ -446,6 +446,16 @@ add_compile_options(
     "$<$<COMPILE_LANGUAGE:C,CXX,OBJCXX>:-fvisibility-inlines-hidden>"
 )
 
+# Process split prototype (Mac only): one framework binary per process; see Source/cmake/WebKitProcessSplit.cmake.
+# Configure with -DENABLE_PROCESS_SPLIT=ON -DENABLE_UNIFIED_BUILDS=OFF -DUSE_PCH_CODEGEN=OFF.
+option(ENABLE_PROCESS_SPLIT "Split WebKit and WebCore into one framework binary per process (prototype)" OFF)
+if (ENABLE_PROCESS_SPLIT)
+    if (WEBKIT_SDK_IS_IOS_FAMILY)
+        message(FATAL_ERROR "ENABLE_PROCESS_SPLIT is only implemented for macOS")
+    endif ()
+    include(WebKitProcessSplit)
+endif ()
+
 if (CMAKE_OSX_SYSROOT MATCHES "\\.Internal\\.sdk$")
     webkit_add_compile_definitions(OS_UNFAIR_LOCK_INLINE=1)
 endif ()
@@ -623,6 +633,10 @@ set(WebCore_LIBRARY_TYPE SHARED)
 set(WebKit_LIBRARY_TYPE SHARED)
 set(WebGPU_LIBRARY_TYPE SHARED)
 set(WebCoreTestSupport_LIBRARY_TYPE SHARED)
+if (ENABLE_PROCESS_SPLIT)
+    # WTF, bmalloc and the JSC code that processes without a JavaScript engine run (see Source/JavaScriptCore/ProcessSplit.cmake).
+    set(JavaScriptCore_Shared_LIBRARY_TYPE SHARED)
+endif ()
 
 # Large unified-source bundles speed up the macOS build. The iOS family keeps
 # the script default (8) so @no-unify-when(bundle<=8) sources (e.g. those that
@@ -639,6 +653,9 @@ set(CMAKE_BUILD_WITH_INSTALL_NAME_DIR ON)
 set(JavaScriptCore_INSTALL_NAME_DIR "${WEBKIT_SDK_SYSTEM_PREFIX}/System/Library/Frameworks" CACHE STRING "" FORCE)
 set(WebKit_INSTALL_NAME_DIR "${WEBKIT_SDK_SYSTEM_PREFIX}/System/Library/Frameworks" CACHE STRING "" FORCE)
 set(WebGPU_INSTALL_NAME_DIR "${WEBKIT_SDK_SYSTEM_PREFIX}/System/Library/PrivateFrameworks" CACHE STRING "" FORCE)
+if (ENABLE_PROCESS_SPLIT)
+    set(JavaScriptCore_Shared_INSTALL_NAME_DIR "${WEBKIT_SDK_SYSTEM_PREFIX}/System/Library/PrivateFrameworks" CACHE STRING "" FORCE)
+endif ()
 set(_WebKit_SwiftUI_INSTALL_NAME_DIR "${WEBKIT_SDK_SYSTEM_PREFIX}/System/Library/Frameworks" CACHE STRING "" FORCE)
 
 # WebCore and WebKitLegacy ship nested inside WebKit.framework on macOS; the

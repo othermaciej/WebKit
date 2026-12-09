@@ -1027,6 +1027,21 @@ void ConsistentPrivacyQuirkController::didUpdateCachedListData()
     m_cachedListData.thirdPartyHosts.shrinkToFit();
 }
 
+#if defined(WEBKIT_PROCESS_SPLIT) && WEBKIT_PROCESS_SPLIT
+template<typename DerivedType, typename BackingDataType>
+DerivedType& ListDataController<DerivedType, BackingDataType>::sharedSingleton()
+{
+    static MainRunLoopNeverDestroyed<DerivedType> sharedInstance;
+    return sharedInstance.get();
+}
+
+template LinkDecorationFilteringController& ListDataController<LinkDecorationFilteringController, Vector<WebCore::LinkDecorationFilteringData>>::sharedSingleton();
+template StorageAccessPromptQuirkController& ListDataController<StorageAccessPromptQuirkController, Vector<WebCore::OrganizationStorageAccessPromptQuirk>>::sharedSingleton();
+template StorageAccessUserAgentStringQuirkController& ListDataController<StorageAccessUserAgentStringQuirkController, HashMap<WebCore::RegistrableDomain, String>>::sharedSingleton();
+template ScriptTrackingPrivacyController& ListDataController<ScriptTrackingPrivacyController, ScriptTrackingPrivacyRules>::sharedSingleton();
+template ConsistentPrivacyQuirkController& ListDataController<ConsistentPrivacyQuirkController, ScriptTrackingPrivacyRules>::sharedSingleton();
+#endif
+
 } // namespace WebKit
 
 #endif // ENABLE(ADVANCED_PRIVACY_PROTECTIONS)

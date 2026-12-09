@@ -1928,12 +1928,23 @@ endif ()
 
 WEBKIT_COMPUTE_SOURCES(JavaScriptCore)
 
+if (ENABLE_PROCESS_SPLIT)
+    # Process split prototype: WTF, bmalloc and the JSC code that the GPU process runs go into JavaScriptCore_Shared.
+    include(ProcessSplit.cmake)
+    JAVASCRIPTCORE_PROCESS_SPLIT_PARTITION_SOURCES()
+    JAVASCRIPTCORE_PROCESS_SPLIT_DEFINE_SHARED()
+endif ()
+
 WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX(JavaScriptCore JavaScriptCoreJIT
     PREFIX JavaScriptCoreJITPrefix.h
     PREFIX_LANGUAGES CXX
     DIRS jit dfg ftl bytecode bytecompiler llint lol tools)
 
 WEBKIT_FRAMEWORK(JavaScriptCore)
+
+if (ENABLE_PROCESS_SPLIT)
+    JAVASCRIPTCORE_PROCESS_SPLIT_FINISH()
+endif ()
 
 if (USE_APPLE_INTERNAL_SDK)
     WEBKIT_TARGET_USE_PGO(JavaScriptCore PROFILE JavaScriptCore)

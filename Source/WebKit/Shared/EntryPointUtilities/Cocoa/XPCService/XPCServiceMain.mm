@@ -33,6 +33,7 @@
 #import "XPCServiceEntryPoint.h"
 #import "XPCUtilities.h"
 #import <CoreFoundation/CoreFoundation.h>
+#import <dlfcn.h>
 #import <mach/mach.h>
 #import <pal/spi/cf/CFUtilitiesSPI.h>
 #import <pal/spi/cocoa/CoreServicesSPI.h>
@@ -233,13 +234,19 @@ void XPCServiceEventHandler(xpc_connection_t peer)
                 return;
             }
 
-            RetainPtr webKitBundle = CFBundleGetBundleWithIdentifier(CFSTR("com.apple.WebKit"));
-            if (!webKitBundle) {
-                RetainPtr webKitFrameworkURL = adoptCF(CFURLCreateWithFileSystemPath(nullptr, CFSTR("/System/Library/Frameworks/WebKit.framework"), kCFURLPOSIXPathStyle, true));
-                webKitBundle = adoptCF(CFBundleCreate(nullptr, webKitFrameworkURL.get()));
-            }
             typedef void (*InitializerFunction)(xpc_connection_t, xpc_object_t);
-            InitializerFunction initializerFunctionPtr = reinterpret_cast<InitializerFunction>(CFBundleGetFunctionPointerForName(webKitBundle.get(), entryPointFunctionName));
+            // Look the initializer up in whichever loaded image defines it. That is WebKit.framework's binary when
+            // the frameworks are not split, and the process's own framework (e.g. WebKit_WebContent) when they are
+            // split per process; in that case WebKit.framework's binary is not loaded here and must not be.
+            InitializerFunction initializerFunctionPtr = reinterpret_cast<InitializerFunction>(dlsym(RTLD_DEFAULT, [bridge_cast(entryPointFunctionName) UTF8String]));
+            if (!initializerFunctionPtr) {
+                RetainPtr webKitBundle = CFBundleGetBundleWithIdentifier(CFSTR("com.apple.WebKit"));
+                if (!webKitBundle) {
+                    RetainPtr webKitFrameworkURL = adoptCF(CFURLCreateWithFileSystemPath(nullptr, CFSTR("/System/Library/Frameworks/WebKit.framework"), kCFURLPOSIXPathStyle, true));
+                    webKitBundle = adoptCF(CFBundleCreate(nullptr, webKitFrameworkURL.get()));
+                }
+                initializerFunctionPtr = reinterpret_cast<InitializerFunction>(CFBundleGetFunctionPointerForName(webKitBundle.get(), entryPointFunctionName));
+            }
             if (!initializerFunctionPtr) {
                 RELEASE_LOG_FAULT(IPC, "Exiting: Unable to find entry point in WebKit.framework with name: %s", [bridge_cast(entryPointFunctionName) UTF8String]);
                 [[NSRunLoop mainRunLoop] performBlock:^{

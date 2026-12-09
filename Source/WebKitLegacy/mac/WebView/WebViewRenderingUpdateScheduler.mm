@@ -28,6 +28,13 @@
 
 #import "WebViewInternal.h"
 #import <pal/spi/cocoa/QuartzCoreSPI.h>
+
+#if PLATFORM(MAC)
+// Also declared in WebView.mm; needed here when this file is not compiled in the same unified bundle.
+@interface NSWindow (WebViewRenderingUpdateSchedulerDetails)
+- (void)_enableScreenUpdatesIfNeeded;
+@end
+#endif
 #import <wtf/TZoneMallocInlines.h>
 
 #if PLATFORM(IOS_FAMILY)

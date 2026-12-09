@@ -787,7 +787,8 @@ set(WebKit_FORWARDING_HEADERS_DIRECTORIES
 target_link_options(WebKit PRIVATE -framework AuthKit)
 
 
-target_link_options(WebKit PRIVATE
+# Also applied to the process-split frameworks (ProcessSplit.cmake).
+set(WebKit_UNEXPORTED_SYMBOL_LINK_OPTIONS
     "LINKER:-unexported_symbol,__ZTISt9bad_alloc"
     "LINKER:-unexported_symbol,__ZTISt9exception"
     "LINKER:-unexported_symbol,__ZTSSt9bad_alloc"
@@ -806,6 +807,7 @@ target_link_options(WebKit PRIVATE
     "LINKER:-unexported_symbol,__ZTAXtlN7WebCore3CSS5RangeELdfff0000000000000ELd7ff0000000000000EEE"
     "LINKER:-unexported_symbol,_$s*3Cxx*"
 )
+target_link_options(WebKit PRIVATE ${WebKit_UNEXPORTED_SYMBOL_LINK_OPTIONS})
 
 # Like Xcode, which dead-strips WebKit in every configuration. The precompiled headers' objects
 # otherwise keep references to inline functions that call hidden WebCore and WTF symbols.
@@ -1065,10 +1067,18 @@ target_compile_options(WebKitSwift PRIVATE
 if (NOT WEBKIT_SDK_IS_MACCATALYST)
     find_library(WRITINGTOOLSUI_LIBRARY WritingToolsUI HINTS ${CMAKE_OSX_SYSROOT}/System/Library/PrivateFrameworks)
 endif ()
-target_link_libraries(WebKitSwift PRIVATE
-    WebKit
-    $<$<BOOL:${WRITINGTOOLSUI_LIBRARY}>:${WRITINGTOOLSUI_LIBRARY}>
-)
+if (ENABLE_PROCESS_SPLIT)
+    # Dlopened in the GPU and WebContent processes too: links WebKit_Shared, not WebKit (UI).
+    target_link_libraries(WebKitSwift PRIVATE
+        $<$<BOOL:${WRITINGTOOLSUI_LIBRARY}>:${WRITINGTOOLSUI_LIBRARY}>
+    )
+    WEBKIT_PROCESS_SPLIT_SETUP_WEBKITSWIFT()
+else ()
+    target_link_libraries(WebKitSwift PRIVATE
+        WebKit
+        $<$<BOOL:${WRITINGTOOLSUI_LIBRARY}>:${WRITINGTOOLSUI_LIBRARY}>
+    )
+endif ()
 
 add_dependencies(WebKitSwift WebKit WebKit::_WebKit_SwiftUI)
 
@@ -1269,7 +1279,9 @@ function(WEBKIT_DEFINE_XPC_SERVICES)
         set(${_target}_SOURCES ${WebProcess_SOURCES})
         set(${_target}_INCLUDE_DIRECTORIES ${CMAKE_BINARY_DIR}
             $<TARGET_PROPERTY:WebKit,INCLUDE_DIRECTORIES>)
-        set(${_target}_LIBRARIES WebKit)
+        if (NOT ENABLE_PROCESS_SPLIT)
+            set(${_target}_LIBRARIES WebKit)
+        endif ()
         set_target_properties(${_target} PROPERTIES OUTPUT_NAME ${_exec_name})
         # Generate first: WEBKIT_XPC_SERVICE overrides CODE_SIGN_ENTITLEMENTS
         # under the simulator, and whichever sets the property last wins.
@@ -1285,6 +1297,9 @@ function(WEBKIT_DEFINE_XPC_SERVICES)
             EXECUTABLE_NAME ${_exec_name}
             ${ARGN})
         WEBKIT_EXECUTABLE(${_target})
+        if (ENABLE_PROCESS_SPLIT)
+            WEBKIT_PROCESS_SPLIT_SETUP_SERVICE(${_target} WebContent)
+        endif ()
         WEBKIT_REUSE_PREFIX_HEADER(${_target} WebKit WebKitPrefix.h PREFIX_LANGUAGES CXX)
         target_compile_options(${_target} PRIVATE -Wno-unused-parameter)
     endfunction()
@@ -1305,7 +1320,9 @@ function(WEBKIT_DEFINE_DAEMONS)
         set(${_target}_SOURCES ${_source})
         set(${_target}_INCLUDE_DIRECTORIES ${CMAKE_BINARY_DIR}
             $<TARGET_PROPERTY:WebKit,INCLUDE_DIRECTORIES>)
-        set(${_target}_LIBRARIES WebKit)
+        if (NOT ENABLE_PROCESS_SPLIT)
+            set(${_target}_LIBRARIES WebKit)
+        endif ()
 
         # MACOSX_BUNDLE defaults on for the embedded SDKs; daemons are bare executables.
         set_target_properties(${_target} PROPERTIES
@@ -1327,6 +1344,9 @@ function(WEBKIT_DEFINE_DAEMONS)
         endif ()
 
         WEBKIT_EXECUTABLE(${_target})
+        if (ENABLE_PROCESS_SPLIT)
+            WEBKIT_PROCESS_SPLIT_SETUP_DAEMON(${_target})
+        endif ()
     endfunction()
 
     # webpushd doesn't have any custom entitlements on macOS.

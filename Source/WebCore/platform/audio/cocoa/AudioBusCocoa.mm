@@ -31,18 +31,14 @@
 #import "AudioFileReader.h"
 #import <wtf/cocoa/SpanCocoa.h>
 
-@interface WebCoreAudioBundleClass : NSObject
-@end
-
-@implementation WebCoreAudioBundleClass
-@end
-
 namespace WebCore {
 
 RefPtr<AudioBus> AudioBus::loadPlatformResource(StringView name, float sampleRate)
 {
     @autoreleasepool {
-        RetainPtr<NSBundle> bundle = [NSBundle bundleForClass:[WebCoreAudioBundleClass class]];
+        // Not +[NSBundle bundleForClass:] with a class of this file: the file isn't always linked into
+        // WebCore.framework (the process split prototype links it into WebCore_WebContent).
+        RetainPtr<NSBundle> bundle = [NSBundle bundleWithIdentifier:@"com.apple.WebCore"];
         RetainPtr<NSURL> audioFileURL = [bundle URLForResource:name.createNSString().get() withExtension:@"wav" subdirectory:@"audio"];
         if (NSData *audioData = [NSData dataWithContentsOfURL:audioFileURL.get() options:NSDataReadingMappedIfSafe error:nil])
             return createBusFromInMemoryAudioFile(span(audioData), false, sampleRate);

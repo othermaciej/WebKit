@@ -57,6 +57,7 @@
 #import "LocalDefaultSystemAppearance.h"
 #import "WebKitNSImageExtras.h"
 #import <pal/spi/cf/CoreTextSPI.h>
+#import <pal/cocoa/LinkPresentationSoftLink.h>
 #import <pal/spi/cocoa/URLFormattingSPI.h>
 #import <wtf/SoftLinking.h>
 #endif
@@ -202,6 +203,9 @@ LinkImageLayout::LinkImageLayout(URL& url, const String& titleString)
     RetainPtr nsURL = url.createNSURL();
     NSString *absoluteURLString = [nsURL absoluteString];
 
+    // -_lp_simplifiedDisplayString is a LinkPresentation category on NSURL: make sure LinkPresentation is loaded in
+    // this process instead of relying on another framework having loaded it.
+    PAL::LinkPresentationLibrary();
     RetainPtr domain = [nsURL _lp_simplifiedDisplayString];
 
     if ([title isEqualToString:absoluteURLString])

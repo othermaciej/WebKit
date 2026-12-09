@@ -48,7 +48,11 @@ bool shouldUseWebThread()
 
 static inline void initializeMainThreadWebCore()
 {
+#if defined(WEBKIT_PROCESS_SPLIT)
+    initializeJavaScriptCoreForProcess();
+#else
     JSC::initialize();
+#endif
     WTF::initializeMainThread();
     WebCore::populateJITOperations();
 #if ENABLE(WEB_THREAD_DISABLEMENT)

@@ -1007,12 +1007,22 @@ set_target_properties(TestWebKitAPIInjectedBundle PROPERTIES
 # .o files don't use directly, so the linker can't resolve them at link time.
 # Use -undefined dynamic_lookup since the hosting process provides them.
 target_link_options(TestWebKitAPIInjectedBundle PRIVATE "LINKER:-undefined,dynamic_lookup")
-target_link_libraries(TestWebKitAPIInjectedBundle PRIVATE
-    JavaScriptCore
-    WebCoreTestSupport
-    WebKit
-    "-framework Foundation"
-)
+if (ENABLE_PROCESS_SPLIT)
+    # Process split: the bundle links PROCESS_SPLIT_TOOLS_BUNDLE_LIBRARIES (TestWebKitAPI/CMakeLists.txt), not
+    # WebKit (UI).
+    target_link_libraries(TestWebKitAPIInjectedBundle PRIVATE
+        JavaScriptCore
+        WebCoreTestSupport
+        "-framework Foundation"
+    )
+else ()
+    target_link_libraries(TestWebKitAPIInjectedBundle PRIVATE
+        JavaScriptCore
+        WebCoreTestSupport
+        WebKit
+        "-framework Foundation"
+    )
+endif ()
 if (WEBKIT_PLATFORM_MAC)
     target_link_libraries(TestWebKitAPIInjectedBundle PRIVATE "-framework Cocoa")
 endif ()
@@ -1131,13 +1141,27 @@ endif ()
 # Same rationale as TestWebKitAPIInjectedBundle: WebCoreTestSupport references
 # WTF symbols that the hosting WebContent process provides.
 target_link_options(TestWebKitAPIWebProcessPlugIn PRIVATE "LINKER:-undefined,dynamic_lookup")
-target_link_libraries(TestWebKitAPIWebProcessPlugIn PRIVATE
-    JavaScriptCore
-    WebCoreTestSupport
-    WebKit
-    WebKit::gtest
-    "-framework Foundation"
-)
+if (ENABLE_PROCESS_SPLIT)
+    # The plug-in runs in the WebContent process: link the bundle SPI binary and the WebCore binaries (see
+    # Tools/CMakeLists.txt) instead of WebKit (UI), but keep WebKit's compile usage requirements (headers).
+    target_link_libraries(TestWebKitAPIWebProcessPlugIn PRIVATE
+        JavaScriptCore
+        WebCoreTestSupport
+        ${PROCESS_SPLIT_TOOLS_BUNDLE_LIBRARIES}
+        $<COMPILE_ONLY:WebKit>
+        WebKit::gtest
+        "-framework Foundation"
+    )
+    add_dependencies(TestWebKitAPIWebProcessPlugIn WebKit)
+else ()
+    target_link_libraries(TestWebKitAPIWebProcessPlugIn PRIVATE
+        JavaScriptCore
+        WebCoreTestSupport
+        WebKit
+        WebKit::gtest
+        "-framework Foundation"
+    )
+endif ()
 if (WEBKIT_PLATFORM_MAC)
     target_link_libraries(TestWebKitAPIWebProcessPlugIn PRIVATE "-framework Cocoa")
 endif ()
@@ -1147,6 +1171,38 @@ _WEBKIT_ADD_DSYM(TestWebKitAPIWebProcessPlugIn)
 # TestWebKit loads this bundle via NSBundle lookup at runtime, so it must be
 # built and staged next to the TestWebKitAPI executable.
 add_dependencies(TestWebKit TestWebKitAPIWebProcessPlugIn)
+
+if (ENABLE_PROCESS_SPLIT)
+    # The bundles share test utilities with TestWebKitAPI that reference UI-process API (e.g.
+    # Util::createContextForInjectedBundleTest uses WKContextConfigurationCreate). With -undefined dynamic_lookup those
+    # become hard flat-namespace references, which make dlopen fail in the WebContent process, where WebKit (UI) isn't
+    # loaded. Use the process-split weak-import step instead: references to split binaries the bundles don't link
+    # become weak (NULL in the WebContent process, never called there). The object list deliberately isn't a
+    # "<name>.objects" file, so the bundles don't count as split binaries for anyone else's weak imports.
+    foreach (_bundle TestWebKitAPIInjectedBundle TestWebKitAPIWebProcessPlugIn)
+        file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/ProcessSplit/tools_${_bundle}.objlist"
+            CONTENT "$<JOIN:$<FILTER:$<TARGET_OBJECTS:${_bundle}>,EXCLUDE,\\.(g|p)ch$>,\n>\n")
+        set(_dir "${CMAKE_BINARY_DIR}/ProcessSplit/${_bundle}")
+        file(MAKE_DIRECTORY "${_dir}")
+        if (NOT EXISTS "${_dir}/weak-imports.rsp")
+            file(WRITE "${_dir}/weak-imports.rsp" "")
+        endif ()
+        add_custom_command(TARGET ${_bundle} PRE_LINK
+            COMMAND ${Python_EXECUTABLE} "${CMAKE_SOURCE_DIR}/Source/cmake/process-split-weak-imports.py"
+                --objects "${CMAKE_BINARY_DIR}/ProcessSplit/tools_${_bundle}.objlist"
+                --depends "${CMAKE_BINARY_DIR}/ProcessSplit/WebKit_InjectedBundle.objects,${CMAKE_BINARY_DIR}/ProcessSplit/WebKit_Shared.objects,${CMAKE_BINARY_DIR}/ProcessSplit/WebCore.objects,${CMAKE_BINARY_DIR}/ProcessSplit/JavaScriptCore.objects"
+                --all-dir "${CMAKE_BINARY_DIR}/ProcessSplit"
+                --dead-symbols "${CMAKE_SOURCE_DIR}/Source/cmake/ProcessSplit/dead-symbols.txt"
+                --cc "${CMAKE_C_COMPILER}" --sysroot "${CMAKE_OSX_SYSROOT}" --arch "${CMAKE_OSX_ARCHITECTURES}"
+                --out-dir "${_dir}"
+            VERBATIM)
+        target_link_options(${_bundle} PRIVATE "@${_dir}/weak-imports.rsp" "LINKER:-weak_reference_mismatches,weak")
+        # The step reads the object files of every split binary (WebKit's included).
+        add_dependencies(${_bundle} WebKit)
+    endforeach ()
+    unset(_bundle)
+    unset(_dir)
+endif ()
 
 # TestWebKitAPIResources.bundle -- test resource files loaded via
 # [NSBundle.test_resourcesBundle URLForResource:withExtension:].
